@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Fase 3 – La regia</title>
+<style>@page{size:A4;margin:13mm}body{font-family:"DejaVu Sans",Arial;font-size:9.5pt;color:#1d1a17;line-height:1.42;margin:0}
+h1{color:#b3261e;font-size:19pt;margin:0}h2{color:#1f6f8b;font-size:12.5pt;border-bottom:2px solid #d9a066;padding-bottom:1mm;margin:5mm 0 2mm;page-break-after:avoid}
+.sub{color:#6b625a;margin-bottom:3mm}.box{background:#f6efe6;border-left:4px solid #b3261e;padding:2.5mm 4mm;margin:3mm 0}
+.warn{background:#fdf1ee;border-left:4px solid #b3261e;padding:2mm 4mm;margin:2mm 0}
+table{border-collapse:collapse;width:100%;font-size:8.7pt;margin:1.5mm 0;page-break-inside:avoid}th,td{border:1px solid #cdbfae;padding:1mm 1.8mm;text-align:left;vertical-align:top}th{background:#efe3d3}
+ol,ul{margin:1mm 0 2mm 4mm;padding-left:4mm}li{margin-bottom:.8mm}code,pre{background:#f3eee8;font-size:8.4pt}code{padding:0 1mm}
+pre{padding:2mm 3mm;white-space:pre-wrap;margin:1.5mm 0;page-break-inside:avoid}.g2{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm}.g2 img{width:100%;border:1px solid #ddd}
+.small{font-size:8.2pt;color:#6b625a}.pb{page-break-before:always}.row{display:flex;gap:4mm;align-items:flex-start}</style></head><body>
+<h1>Fase 3 – La regia sul Raspberry Pi</h1>
+<div class="sub">Scrivere una scena, provarla a secco, vederla in anteprima e recitarla dal tablet · 12 dicembre 2026</div>
+<div class="box"><b>Obiettivo della fase 3:</b> una scena scritta in un file di testo (“il copione”) viene recitata da solo dal teatrino: i ponti si muovono, i carrelli muovono i fili, parte l'audio al momento giusto. Prima di partire il programma prova tutta la scena a secco e si rifiuta di recitarla se qualcosa non va (troppo veloce, fuori dal palco, ponti troppo vicini).</div>
+<div class="g2"><img src="img/scena_0.png"><img src="img/scena_1.png"></div>
+<p class="small">Due fotogrammi dell'anteprima della scena di esempio (Pinocchio, il Gatto e la Volpe): sopra la vista dal pubblico con cavi e carrelli, sotto la vista dall'alto con le tre corsie.</p>
+
+<h2>1. File (cartella <code>regia/</code>)</h2>
+<table><tr><th>File</th><th>A cosa serve</th></tr>
+<tr><td><code>regia.py</code></td><td>Il programma di regia: gira sul Pi, recita le scene a 50 Hz, pagina web per il tablet.</td></tr>
+<tr><td><code>pagina_regia.html</code></td><td>La pagina che si vede sul tablet.</td></tr>
+<tr><td><code>copione.py</code>, <code>motore.py</code></td><td>Lettura del copione; calcolo istante per istante di posizioni, cavi e fili; prova a secco.</td></tr>
+<tr><td><code>anteprima.py</code></td><td>Fa una GIF animata della scena, senza hardware (anche su un PC).</td></tr>
+<tr><td><code>scene/*.txt</code>, <code>scene/audio/</code></td><td>Le scene e i loro file audio (mp3 o wav).</td></tr>
+<tr><td><code>tarature/*.json</code></td><td>Una per personaggio (8): numero del carrello, altezza, valori dei servo “riposo” e “tirato”.</td></tr>
+<tr><td><code>teatro.json</code></td><td>Le misure del teatrino (aggiornato: altezza dei binari, lunghezza dei fili, zone a 3 cavi, zero dei ponti).</td></tr></table>
+
+<h2>2. Installazione sul Raspberry Pi</h2>
+<pre>sudo apt install python3-numpy python3-serial python3-pil mpg123
+cd regia
+python3 regia.py              # con il ponte radio collegato
+python3 regia.py --simula     # per provare senza hardware</pre>
+<p>Poi dal tablet, sulla stessa rete Wi-Fi: <code>http://&lt;indirizzo del Pi&gt;:8080</code>. Per farlo partire da solo all'accensione basta un servizio systemd (lo prepariamo quando il teatrino è montato).</p>
+
+<h2 class="pb">3. Scrivere una scena</h2>
+<p>Il copione è un file di testo nella cartella <code>scene/</code>. Le misure sono in centimetri, viste dal pubblico:</p>
+<table><tr><th>Misura</th><th>Significato</th></tr>
+<tr><td><b>x</b></td><td>dal centro della boccascena: negativo a sinistra, positivo a destra. ±50 = bordi della boccascena, ±65 = in quinta.</td></tr>
+<tr><td><b>y</b></td><td>profondità dal bordo del palco: 0 = davanti, 45 = fondale. Ogni corsia ha la sua fascia: la 1 è la più vicina al pubblico.</td></tr>
+<tr><td><b>z</b></td><td>altezza dei piedi sul palco: 0 = piedi a terra, 15 = a mezz'aria.</td></tr></table>
+<p>All'inizio si dichiarano i personaggi, poi ogni riga comincia con il <b>tempo in secondi</b>. L'ordine delle righe non conta: conta il tempo. Dopo <code>#</code> e fra parentesi si scrivono commenti.</p>
+<table><tr><th>Riga</th><th>Cosa fa</th></tr>
+<tr><td><code>personaggio pinocchio x=-65 y=8</code></td><td>Pinocchio è in scena (sul suo ponte, il 1) e comincia in quinta sinistra. Senza x/y/z parte dalla sua culla.</td></tr>
+<tr><td><code>0.0 pinocchio entra da sinistra x=-25 in 4 s</code></td><td>Entra camminando fino a x = −25.</td></tr>
+<tr><td><code>3.0 gatto va x=10 y=20 in 2 s camminando</code></td><td>Si sposta. Al posto di <i>camminando</i>: <i>saltellando</i>, oppure niente (scivola, come un volo).</td></tr>
+<tr><td><code>4.0 pinocchio gesto saluta</code></td><td>Un gesto: <i>saluta, si, no, inchino, cammina_sul_posto, riposo</i>. Con <code>volte=2</code> si ripete.</td></tr>
+<tr><td><code>5.0 pinocchio salta alto=12</code></td><td>Salto di 12 cm (la durata giusta la calcola il programma).</td></tr>
+<tr><td><code>6.0 pinocchio fili mano_dx=0.4 testa_sx=0.2</code></td><td>Posa: i fili restano così (0 = riposo, 1 = tirato) fino a <code>riposo</code>.</td></tr>
+<tr><td><code>7.0 audio volpe_buongiorno.mp3</code></td><td>Suona un file della cartella <code>scene/audio/</code>.</td></tr>
+<tr><td><code>9.0 volpe esce a destra in 3 s</code></td><td>Esce in quinta.</td></tr>
+<tr><td><code>24 fine</code></td><td>Fine della scena (se manca, finisce un secondo dopo l'ultimo movimento).</td></tr></table>
+<p class="small">Un movimento non può cominciare prima che sia finito il precedente dello stesso personaggio; i gesti invece si sommano ai movimenti (si può salutare camminando). Gesti nuovi si aggiungono in <code>animazioni.py</code>.</p>
+
+<h2>4. Prova a secco e anteprima</h2>
+<pre>python3 anteprima.py scene/esempio_gatto_volpe.txt     # scrive esempio_gatto_volpe_anteprima.gif</pre>
+<p>La prova a secco simula tutta la scena 50 volte al secondo e segnala, con il tempo e il numero di riga:</p>
+<ul><li>personaggio fuori dal palco o dalle quinte, troppo in alto o troppo in basso;</li>
+<li>personaggio più avanti o più indietro di quanto permette la sua corsia;</li>
+<li>movimento troppo veloce per gli argani (oltre 36 cm/s di cavo) o per il ponte (18 cm/s);</li>
+<li>due ponti vicini a meno di 10 cm: in pratica, due personaggi di corsie vicine devono stare ad almeno 10 cm di profondità l'uno dall'altro.</li></ul>
+<p>Esempio di messaggio: <i>t=15.00 s: i ponti di gatto (corsia 2) e volpe (corsia 3) si avvicinano troppo (99 mm, minimo 100). Porta gatto più avanti o volpe più indietro.</i></p>
+
+<h2 class="pb">5. Recitare dal tablet</h2>
+<div class="row"><div style="flex:1">
+<ol><li><b>Preparazione</b>, una volta all'accensione: per ogni ponte <i>accendi</i>, poi <i>homing</i> in ordine 1, 2, 3, 4 (il ponte 1 va sulla battuta, ogni altro si ferma contro quello davanti). Con il carrello giusto appeso nella sua culla e i cavi tesi: <i>azzera &lt;nome&gt;</i>. La riga del ponte mostra “motori homing azzerato”.</li>
+<li>Scegli la scena e premi <b>Prova a secco</b>: se ci sono problemi compaiono in rosso.</li>
+<li><b>Avvia</b>: prima i personaggi vanno piano dalla culla al loro posto di partenza (“preparazione”), poi la scena comincia e parte l'audio.</li>
+<li><b>Pausa</b> ferma tutto, anche l'audio, e lo riprende dallo stesso punto.</li>
+<li><b>Stop e torna in culla</b> ferma la scena e riporta piano ogni personaggio nella sua culla. Lì si possono cambiare i carrelli per la scena dopo.</li></ol>
+</div><img src="img/pagina_regia.png" style="width:62mm;border:1px solid #ddd"></div>
+<div class="warn"><b>Sicurezza.</b> Il pulsante di emergenza vero (quello che toglie i 24 V) resta il primo comando: usarlo senza esitare. Il programma mette in pausa da solo se un ponte segnala emergenza o inceppamento o non risponde per 1 secondo. Una scena non parte se un ponte non ha fatto homing e azzeramento, o se nella corsia c'è ancora fuori un altro personaggio. <i>Spegni tutti i motori</i> toglie la forza ai motori: i carrelli possono scendere da soli fino al palco (meglio riportarli prima in culla), e dopo bisogna rifare homing e azzeramento.</div>
+
+<h2>6. Due personaggi per ponte</h2>
+<p>Ogni ponte ha due personaggi fissi che si alternano: il primo parcheggia nella culla di sinistra, il secondo in quella di destra. Le coppie sono scelte in modo che, nel racconto, i due personaggi dello stesso ponte non siano mai in scena insieme.</p>
+<table><tr><th>Ponte</th><th>Culla sinistra</th><th>Culla destra</th><th>Perché vanno bene insieme</th></tr>
+<tr><td>1 (davanti)</td><td>Pinocchio</td><td>Mangiafuoco</td><td>Pinocchio è in quasi tutte le scene, quindi chiunque stia con lui prima o poi lo incontra. Mangiafuoco compare in un solo episodio: in quella scena va su un ponte libero (vedi sotto).</td></tr>
+<tr><td>2</td><td>Geppetto</td><td>Fata Turchina</td><td>Non si incontrano mai.</td></tr>
+<tr><td>3</td><td>Gatto</td><td>Lucignolo</td><td>Non si incontrano mai.</td></tr>
+<tr><td>4 (dietro)</td><td>Volpe</td><td>Grillo Parlante</td><td>Non si incontrano mai.</td></tr></table>
+<p>Ho controllato le scene in cui stanno in tanti: Gatto e Volpe insieme (ponti 3 e 4); la Fata alla finestra con gli assassini (ponti 1, 2, 3, 4); i dottori dalla Fata con il Grillo (2 e 4); la casetta del Grillo con Geppetto alla fine (1, 2, 4). Nessuna di queste scene mette due personaggi sullo stesso ponte.</p>
+<p>Nel copione basta scrivere <code>personaggio volpe</code>: il ponte lo prende da <code>teatro.json</code>. Per spostare un personaggio su un altro ponte solo in una scena si scrive <code>personaggio mangiafuoco corsia=2</code>. Se due personaggi dello stesso ponte finiscono nella stessa scena, la prova a secco lo segnala e suggerisce un ponte libero.</p>
+<h3 style="font-size:10.5pt;margin:3mm 0 1mm;color:#7a3b12">Cambio di personaggio fra una scena e l'altra</h3>
+<ol><li><i>Stop e torna in culla</i>: ogni personaggio torna nella sua culla (sinistra o destra).</li>
+<li>Con il carrello nella culla si sganciano i 3 cavi (ganci a chiave) e si agganciano a quello dell'altra culla.</li>
+<li>Sul tablet si preme <i>azzera &lt;nome&gt;</i> sulla riga del ponte. La regia sa così chi è appeso e da quale culla parte, e non avvia una scena se sul ponte è appeso il personaggio sbagliato.</li></ol>
+
+<h2>7. Cosa non ho potuto verificare</h2>
+<ul><li>Tutto è stato provato <b>solo in simulazione</b>: prova a secco, anteprima, pagina web, avvio, pausa, stop e ritorno in culla. Con l'hardware vero vanno controllati i tempi della radio e gli stati dei ponti.</li>
+<li>Le tarature degli altri 7 personaggi sono copie di quella di Pinocchio con l'altezza giusta: vanno tarate col programma della fase 1 (<code>prova_carrello.py</code>).</li>
+<li>Il valore <code>offset_palco_mm</code> in <code>teatro.json</code> (dove si trova il bordo del palco rispetto al ponte 1) va misurato sul telaio vero.</li>
+<li>Non ci sono ancora il gamepad per pilotare dal vivo né la registrazione dei gesti: li aggiungo nella fase 4, insieme ai carrelli di tutti i personaggi.</li></ul>
+</body></html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Specifiche PCB</title>
+<style>
+body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:9.6pt;color:#1d1a17;line-height:1.4}
+h1{color:#b3261e;font-size:19pt;margin:0 0 1mm}h2{color:#1f6f8b;font-size:13pt;border-bottom:2px solid #d9a066;padding-bottom:1mm;margin:6mm 0 2mm;page-break-after:avoid}
+h3{font-size:10.5pt;color:#6b3d14;margin:3.5mm 0 1.5mm;page-break-after:avoid}
+.sub{color:#6b625a;margin-bottom:4mm}.box{background:#f6efe6;border-left:4px solid #b3261e;padding:2.5mm 4mm;margin:3mm 0}
+table{border-collapse:collapse;width:100%;font-size:8.8pt;margin:1.5mm 0;page-break-inside:avoid}th,td{border:1px solid #cdbfae;padding:1.1mm 1.8mm;text-align:left;vertical-align:top}th{background:#efe3d3}
+ul{margin:1mm 0 2mm 4mm;padding-left:4mm}li{margin-bottom:.7mm}.small{font-size:8.3pt;color:#6b625a}
+</style></head><body>
+<h1>Schede elettroniche (PCB): cosa serve</h1>
+<div class="sub">Specifiche per disegnare le PCB con moduli Espressif originali (ESP32-C6) · 12 dicembre 2026 · aggiorna la scelta della scheda nella proposta v2</div>
+<div class="box">Servono <b>due PCB</b> con <b>moduli Espressif originali</b> saldati direttamente:
+la <b>scheda carrello</b> (8 pezzi, una per personaggio) con <b>ESP32-C6-MINI-1</b> e la <b>scheda ponte</b> (4 pezzi, una per corsia) con <b>ESP32-C6-WROOM-1</b>.
+Il <b>ponte radio</b> collegato al Raspberry Pi può essere una scheda carrello senza servo montati (ha già USB-C e ESP-NOW), quindi non serve una terza PCB.</div>
+
+<h2>Perché il C6</h2>
+<table>
+<tr><th>Chip</th><th>Carrello (7 servo)</th><th>Ponte (4 motori passo-passo)</th><th>Verdetto</th></tr>
+<tr><td><b>ESP32-C6</b></td><td>6 canali LEDC + 6 uscite MCPWM: 7 servo con margine.</td><td>FastAccelStepper: 2 MCPWM/PCNT + 2 RMT = <b>4 motori</b>, esattamente quelli che servono.</td><td><b>Scelto</b>: un solo chip per tutto il sistema.</td></tr>
+<tr><td>ESP32-C3</td><td>Solo 6 canali LEDC, niente MCPWM: 7 servo non ci stanno in hardware.</td><td>Solo 2 motori.</td><td>Escluso.</td></tr>
+<tr><td>ESP32-C5</td><td>Sì.</td><td>Non ancora supportato da FastAccelStepper; chip recente (avviso di modifica prodotto Espressif di dicembre 2025).</td><td>Da rimandare; i 5 GHz qui non servono.</td></tr>
+<tr><td>ESP32-S3-WROOM-1</td><td>Sì (8 LEDC).</td><td>8 motori.</td><td>Riserva per il ponte se un giorno servisse un 5° motore.</td></tr>
+</table>
+<p class="small">Fonti: README della libreria FastAccelStepper (numero di motori per chip); datasheet ESP32-C6-MINI-1 (pin). Tutti i chip parlano ESP-NOW a 2,4 GHz e si capiscono fra loro.</p>
+
+<h2>Regole comuni</h2>
+<ul>
+<li><b>Pin del C6-MINI-1 disponibili:</b> IO0–IO9, IO12–IO15, IO18–IO23, TXD0 (16), RXD0 (17). IO10 e IO11 <b>non</b> sono portati fuori sul MINI-1: per avere un solo firmware uso gli stessi pin anche sul WROOM-1.</li>
+<li><b>Pin da non usare come uscite libere:</b> 8, 9, 15 (pin di configurazione all'avvio), 4 e 5 (configurazione JTAG all'avvio), 12–13 (USB), 16–17 (UART0, lasciarli su due pad per i log). 6 e 7 vanno bene se non si usa il JTAG esterno.</li>
+<li><b>Programmazione:</b> USB-C collegata direttamente a IO12 (D−) / IO13 (D+), perché il C6 ha la seriale USB interna: niente chip convertitore. Resistenze 5,1 kΩ su CC1 e CC2 verso massa, protezione ESD (es. USBLC6-2SC6).</li>
+<li><b>Tasti:</b> RESET su EN (con RC 10 kΩ verso 3,3 V + 1 µF verso massa) e BOOT su IO9 verso massa (pull-up 10 kΩ).</li>
+<li><b>3,3 V:</b> 10 µF + 100 nF vicino al pin 3V3 del modulo. Il modulo assorbe picchi di circa 350 mA quando trasmette.</li>
+<li><b>Antenna:</b> l'antenna stampata del modulo deve sporgere oltre il bordo della PCB o avere sotto una zona senza rame su tutti gli strati, come da datasheet, lontana da viti, motori e pile.</li>
+<li>PCB a 2 strati, piano di massa sotto, 4 fori M3 agli angoli. Connettori <b>JST-XH 2,54 mm</b> per alimentazione, motori e sensori; pin header 2,54 mm per i servo. Serigrafia con il nome di ogni connettore.</li>
+</ul>
+
+<h2>1. Scheda carrello (8 pezzi + 1 come ponte radio)</h2>
+<p>Va sul carrello-bilancino, quindi deve essere <b>leggera e piccola: obiettivo circa 50 × 35 mm</b> (il C6-MINI-1 misura 13,2 × 16,6 mm).</p>
+<table>
+<tr><th>Blocco</th><th>Cosa serve</th></tr>
+<tr><td>Ingresso pile</td><td>Pacco 4 × AAA NiMH (4,8 V nominali, 5,6 V a piena carica, ~4,0 V scariche) su JST-XH 2 poli. Interruttore a slitta. Protezione inversione con P-MOSFET (es. AO3401). Polyfuse 3 A.</td></tr>
+<tr><td>3,3 V</td><td>LDO a bassa caduta da 600 mA (es. AP2112K-3.3): funziona fino a pile quasi scariche. Ingresso dell'LDO alimentato da pile <b>oppure</b> da VBUS USB tramite due Schottky (es. BAT54C), così il modulo si programma anche senza pile (i servo invece restano solo sulle pile).</td></tr>
+<tr><td>Accumulo</td><td>Elettrolitico low-ESR 1000 µF 10 V vicino ai servo + 100 nF; 22 µF all'ingresso dell'LDO. Servono perché i servo creano picchi che possono resettare il modulo.</td></tr>
+<tr><td>Uscite servo</td><td><b>8 connettori</b> a 3 pin 2,54 mm, ordine <b>GND – V+ – Segnale</b> (marrone–rosso–arancio dell'MG90S): 7 usati + 1 di riserva. V+ dalle pile dopo il fusibile, piste ≥ 1,5 mm. Resistenza 220 Ω in serie su ogni segnale (3,3 V vanno bene per gli MG90S).</td></tr>
+<tr><td>Misura pile</td><td>Partitore 100 kΩ / 68 kΩ verso IO0 (ADC1), con 100 nF: 5,6 V diventano circa 2,3 V.</td></tr>
+<tr><td>Espansione</td><td>JST-XH 4 poli I²C (3V3, GND, SDA, SCL, pull-up 4,7 kΩ) per un sensore di movimento (es. MPU-6050) che misuri il dondolio del carrello.</td></tr>
+<tr><td>LED</td><td>Un LED di stato (radio/pile) con resistenza su IO3.</td></tr>
+</table>
+<h3>Pin della scheda carrello</h3>
+<table>
+<tr><th>GPIO</th><th>Funzione</th><th>GPIO</th><th>Funzione</th></tr>
+<tr><td>18</td><td>Servo 1 – testa sx</td><td>14</td><td>Servo 7 – ginocchio dx</td></tr>
+<tr><td>19</td><td>Servo 2 – testa dx</td><td>1</td><td>Servo 8 – riserva (bocca, occhi)</td></tr>
+<tr><td>20</td><td>Servo 3 – mano sx</td><td>0</td><td>ADC tensione pile</td></tr>
+<tr><td>21</td><td>Servo 4 – mano dx</td><td>6 / 7</td><td>I²C SDA / SCL</td></tr>
+<tr><td>22</td><td>Servo 5 – schiena</td><td>3</td><td>LED di stato</td></tr>
+<tr><td>23</td><td>Servo 6 – ginocchio sx</td><td>2</td><td>Libero (pad)</td></tr>
+<tr><td>9</td><td>Tasto BOOT</td><td>12 / 13</td><td>USB D− / D+</td></tr>
+</table>
+<p class="small">Fata: 5 servo; Grillo: 3 servo, stessa scheda con meno connettori montati. Ponte radio: stessa scheda senza servo né pile, alimentata dalla USB del Raspberry.</p>
+
+<h2>2. Scheda ponte (4 pezzi)</h2>
+<p>Va sul ponte di legno: il peso conta poco, <b>circa 100 × 80 mm</b>. Comanda 4 NEMA17 (3 argani + motore del ponte) con 4 driver TMC2209 su zoccolo.</p>
+<table>
+<tr><th>Blocco</th><th>Cosa serve</th></tr>
+<tr><td>Ingresso 24 V</td><td>Morsetto a vite o XT30, fusibile lamellare 5 A, protezione inversione (P-MOSFET da 40 V o Schottky da 5 A), TVS SMBJ28A. Il <b>pulsante di emergenza</b> sta a monte, sul cavo che porta il 24 V ai ponti.</td></tr>
+<tr><td>3,3 V</td><td>Regolatore step-down con ingresso fino ad almeno 36 V (es. TI LMR51420) da 24 V a 3,3 V / 1 A: alimenta il modulo e la logica dei driver (VIO). Da VBUS USB, con LDO AP2112K e Schottky in OR, per programmare la scheda anche col 24 V spento.</td></tr>
+<tr><td>Driver motori</td><td><b>4 zoccoli stepstick</b> (2 × 8 pin femmina) per BigTreeTech TMC2209 V1.3. Per ogni driver: elettrolitico 100 µF 35 V + 100 nF vicino a VM. Spazio per i dissipatori.</td></tr>
+<tr><td>UART dei driver</td><td>Tutti e 4 su <b>un solo bus UART</b>: indirizzi 0–3 fissati con MS1/MS2 di ogni zoccolo. TX del modulo al bus tramite 1 kΩ, RX collegato direttamente al bus (filo singolo PDN_UART).</td></tr>
+<tr><td>Abilitazione</td><td>Un solo pin EN per tutti i driver con <b>pull-up 10 kΩ a 3,3 V</b>: all'accensione i motori restano spenti finché il firmware non è pronto.</td></tr>
+<tr><td>Uscite motori</td><td>4 × JST-XH 4 poli, ordine 2B-2A-1A-1B delle schede BTT.</td></tr>
+<tr><td>Ingressi</td><td>Finecorsa avanti e dietro del ponte <b>in serie, normalmente chiusi</b>, su un solo ingresso (il firmware sa da che lato sta andando), JST-XH 3 poli, pull-up 10 kΩ e filtro RC 1 kΩ + 100 nF. Ingresso "emergenza premuta": il 24 V dopo il pulsante, tramite fotoaccoppiatore (es. PC817).</td></tr>
+<tr><td>Ventola (opzionale)</td><td>Connettore 2 poli per una ventolina da 24 V sui driver, con N-MOSFET (es. AO3400).</td></tr>
+</table>
+<h3>Pin della scheda ponte</h3>
+<table>
+<tr><th>GPIO</th><th>Funzione</th><th>GPIO</th><th>Funzione</th></tr>
+<tr><td>18 / 22</td><td>STEP / DIR argano 1 (cavo sx)</td><td>2</td><td>EN tutti i driver (attivo basso)</td></tr>
+<tr><td>19 / 23</td><td>STEP / DIR argano 2 (cavo dx)</td><td>6 / 7</td><td>UART TX / RX verso i driver</td></tr>
+<tr><td>20 / 14</td><td>STEP / DIR argano 3 (cavo centrale)</td><td>0</td><td>Finecorsa ponte (serie NC)</td></tr>
+<tr><td>21 / 3</td><td>STEP / DIR motore ponte</td><td>1</td><td>Emergenza (fotoaccoppiatore)</td></tr>
+<tr><td>9</td><td>Tasto BOOT</td><td>12 / 13</td><td>USB D− / D+</td></tr>
+</table>
+<p class="small">I passi sono generati in hardware (MCPWM/PCNT e RMT) e passano dalla matrice GPIO, quindi i pin STEP si possono spostare se il routing lo chiede. Gli inceppamenti (StallGuard) si leggono via UART: i pin DIAG non servono. La ventola, se la monti, può andare su un pin libero del WROOM-1 (per esempio IO10 o IO11, presenti sul WROOM-1 ma non sul MINI-1: verifica sul datasheet del WROOM-1).</p>
+<ul><li>4 NEMA17 a 0,8–1 A ciascuno: fino a ~3 A a 24 V per scheda. Piste 24 V e motori ≥ 1,5 mm (rame 1 oz) o rame da 2 oz; massa di potenza separata da quella logica e unita in un punto vicino all'ingresso.</li></ul>
+
+<h2>3. Cosa ti passo io dopo</h2>
+<ul><li>Quando avrai le dimensioni definitive (o il file KiCad), disegno i supporti stampati: scatola della scheda carrello integrata nel telaio del carrello e staffa della scheda ponte con le prese d'aria per i driver.</li>
+<li>Il firmware userà esattamente questa tabella pin: se cambi qualcosa nello schema, dimmelo e la aggiorno.</li></ul>
+</body></html>

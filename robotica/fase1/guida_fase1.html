@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Fase 1 – Carrello di Pinocchio</title>
+<style>@page{size:A4;margin:14mm}body{font-family:"DejaVu Sans",Arial;font-size:9.6pt;color:#1d1a17;line-height:1.42}
+h1{color:#b3261e;font-size:19pt;margin:0}h2{color:#1f6f8b;font-size:12.5pt;border-bottom:2px solid #d9a066;padding-bottom:1mm;margin:5mm 0 2mm;page-break-after:avoid}
+.sub{color:#6b625a;margin-bottom:3mm}.box{background:#f6efe6;border-left:4px solid #b3261e;padding:2.5mm 4mm;margin:3mm 0}
+table{border-collapse:collapse;width:100%;font-size:8.8pt;margin:1.5mm 0;page-break-inside:avoid}th,td{border:1px solid #cdbfae;padding:1.1mm 1.8mm;text-align:left;vertical-align:top}th{background:#efe3d3}
+ol,ul{margin:1mm 0 2mm 4mm;padding-left:4mm}li{margin-bottom:.8mm}code{background:#f3eee8;font-size:8.6pt;padding:0 1mm}.imgs{display:flex;gap:3mm}.imgs img{width:32%;border:1px solid #ddd}.small{font-size:8.3pt;color:#6b625a}</style></head><body>
+<h1>Fase 1 – Il carrello di Pinocchio</h1>
+<div class="sub">Stampa, montaggio, firmware e taratura del primo carrello-bilancino robot · 12 dicembre 2026</div>
+<div class="box"><b>Obiettivo della fase 1:</b> Pinocchio appeso al suo carrello (tenuto a mano o appeso a un gancio), con tutti i 7 fili mossi dal Raspberry Pi via radio ESP-NOW. Si provano i gesti (sì, no, saluta, cammina sul posto, inchino) e si tarano i "punti di riposo" dei fili. Il movimento con i cavi arriva nella fase 2 (ponte).</div>
+<div class="imgs"><img src="anteprime/carrello_assieme.png"><img src="anteprime/carrello_retro.png"><img src="anteprime/piatto_carrello.png"></div>
+<p class="small">Da sinistra: lato posteriore (servo testa, schiena, riserva), lato pubblico (mani e ginocchia), piatto di stampa.</p>
+
+<h2>1. File</h2>
+<table><tr><th>File</th><th>Contenuto</th></tr>
+<tr><td><code>3mf/A1_carrello_pinocchio_PETG.3mf</code></td><td>Piatto completo: telaio, pettine, montante del gancio centrale, 8 pulegge (4 × Ø22, 2 × Ø28, 2 × Ø44), 3 fermagli, 5 terminali per i cavi.</td></tr>
+<tr><td><code>stl/</code></td><td>Gli stessi pezzi uno per uno, già orientati per la stampa.</td></tr>
+<tr><td><code>sorgenti/carrello.py</code></td><td>Modello parametrico: in testa ci sono le quote di servo e corno, da correggere se le tue misure sono diverse.</td></tr>
+<tr><td><code>firmware/carrello</code>, <code>firmware/ponte_radio</code></td><td>Firmware Arduino per ESP32-C6 (carrello e ponte radio sulla USB del Pi).</td></tr>
+<tr><td><code>regia/prova_carrello.py</code></td><td>Programma di prova e taratura per il Raspberry Pi.</td></tr></table>
+
+<h2>2. Prima di stampare: due misure col calibro</h2>
+<ul><li><b>Servo MG90S</b>: il modello usa corpo 22,8 × 12,2 mm, interasse fori delle alette 27,8 mm, 4,3 mm fra faccia dell'albero e aletta. Le feritoie hanno 0,3 mm di gioco per lato e le asole delle viti sono allungate (±1 mm), quindi piccole differenze sono assorbite.</li>
+<li><b>Corno a due bracci</b>: la tasca nelle pulegge è per un mozzo Ø 7,4 e bracci larghi 4,4 mm in punta. Nelle pulegge piccole (Ø22) i bracci vanno accorciati col tronchesino fino a circa 22 mm di lunghezza totale.</li>
+<li>Se qualcosa non torna, cambia il numero in testa a <code>carrello.py</code> e rigenera con <code>python3 export.py</code>, oppure dimmi le misure e lo rigenero io.</li></ul>
+
+<h2>3. Stampa (PETG)</h2>
+<ul><li>Strato 0,2 mm, 3 pareti, riempimento 20 % gyroid, <b>senza supporti</b>. Il telaio si stampa a testa in giù (piano superiore sul piatto).</li>
+<li>Peso stimato dei pezzi stampati: circa 80–100 g; carrello completo con servo, pile e scheda circa 250 g.</li></ul>
+
+<h2>4. Montaggio</h2>
+<ol>
+<li><b>Servo nelle feritoie</b> dall'esterno, corpo dentro il telaio, alette contro la parete, con le viti dei servo. Lato pubblico (pulegge grandi): mano sx, ginocchio sx, ginocchio dx, mano dx. Lato fondo: riserva, testa sx, schiena, testa dx.</li>
+<li><b>Prima di montare le pulegge</b>, accendi e manda tutti i servo a 1500 µs (comando <code>riposo</code> nella console del carrello), così le pulegge partono centrate.</li>
+<li><b>Pulegge</b>: incolla il corno nella tasca (cianoacrilato), infila sull'albero e fissa con la vite centrale passando dal foro. Ø44 sulle mani, Ø28 sulle ginocchia, Ø22 su testa, schiena e riserva.</li>
+<li><b>Fili</b>: passa il filo nel foro vicino alla gola, fai un nodo dal lato del corno, avvolgi mezzo giro nel senso che tira il filo verso l'alto, poi fallo scendere nell'occhiello del pettine sotto la puleggia.</li>
+<li><b>Pettine</b>: 4 viti M3 × 12 inserite dal basso nelle colonnine (il cacciavite passa nella canna) fino agli angoli del telaio.</li>
+<li><b>Montante del gancio centrale</b>: 2 viti M3 × 8 dall'alto nel piano superiore (la linguetta guarda verso il fondo).</li>
+<li><b>Scheda</b> sul lato sinistro del piano: 4 distanziali M3 da 6 mm (fori a 43 × 28 mm). I cavi dei servo salgono dalle due feritoie centrali.</li>
+<li><b>Pile</b> (4 × AAA NiMH) sul lato destro, fissate con una fascetta a strappo nelle due asole.</li>
+<li><b>Cavi di sospensione</b>: annoda un terminale a ogni cavo; per agganciare, il cavo entra di taglio nell'asola della linguetta, il terminale si siede nella sede sotto, poi si infila il fermaglio sulla punta della linguetta.</li>
+</ol>
+
+<h2>5. Firmware</h2>
+<ol>
+<li>Arduino IDE 2 con il pacchetto <b>esp32 di Espressif (versione 3.x)</b>. Scheda: <b>ESP32C6 Dev Module</b>, opzione <b>USB CDC On Boot: Enabled</b>.</li>
+<li>Carica <code>firmware/ponte_radio</code> sul C6 che va sulla USB del Raspberry e <code>firmware/carrello</code> sulla scheda del carrello.</li>
+<li>Console seriale del carrello (115200): <code>id 1</code> e poi <code>salva</code>. Pinocchio è il carrello 1. <code>mostra</code> stampa pin, limiti e tensione delle pile; <code>prova 3 1700</code> muove il servo 3.</li>
+<li>Il canale radio è fisso (<code>PN_CANALE</code> in <code>protocollo.h</code>, ora 1): deve essere uguale su tutte le schede.</li>
+</ol>
+
+<h2>6. Taratura e prova col Raspberry Pi</h2>
+<ol>
+<li><code>pip install pyserial</code>, poi nella cartella <code>regia</code>: <code>python3 prova_carrello.py --porta /dev/ttyACM0</code> (senza hardware: <code>--simula</code>).</li>
+<li>Per ogni filo: muovi il cursore finché il filo è appena teso con la marionetta rilassata e premi <b>= riposo</b>; poi tira fino al massimo utile (mano all'altezza della testa, ginocchio alzato, testa inclinata) e premi <b>= tirato</b>.</li>
+<li><b>Salva taratura</b>: scrive <code>tarature/pinocchio.json</code> e manda al carrello i limiti (riposo/tirato ± 50 µs), che il carrello salva e non supera mai, anche se riceve un comando sbagliato.</li>
+<li>Prova i gesti: <b>sì, no, saluta, cammina sul posto, inchino</b>. In basso si vedono tensione delle pile e segnale radio.</li>
+</ol>
+
+<h2>7. Prova di fine fase</h2>
+<table><tr><th>Controllo</th><th>Atteso</th></tr>
+<tr><td>Ogni cursore muove il filo giusto</td><td>nessun filo scambiato, nessun servo che ronza fermo contro un fine corsa</td></tr>
+<tr><td>Gesti</td><td>movimenti fluidi, fili mai lenti, nessun filo che si incrocia con un altro</td></tr>
+<tr><td>Radio</td><td>scollegando il ponte radio il carrello resta fermo; ricollegandolo riparte</td></tr>
+<tr><td>Pile</td><td>la tensione mostrata corrisponde a quella misurata col tester (± 0,1 V)</td></tr>
+<tr><td>Durata</td><td>almeno 30 minuti di gesti continui con 4 pile cariche</td></tr></table>
+
+<h2>8. Cosa non ho potuto verificare</h2>
+<ul><li>Il <b>firmware non è stato compilato</b> qui: l'ambiente non riesce a scaricare la toolchain ESP32. Ho controllato a mano le API del core esp32 3.x e con un compilatore le dimensioni dei pacchetti radio. Se l'IDE segnala errori, mandami il messaggio.</li>
+<li>Le quote dei servo e del corno sono quelle tipiche dell'MG90S, non misurate su un pezzo vero (vedi sezione 2).</li>
+<li>Il file 3MF non è stato aperto in Bambu Studio: se manca qualcosa sul piatto, usa gli STL.</li></ul>
+</body></html>

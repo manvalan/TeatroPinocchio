@@ -1,0 +1,48 @@
+{
+  "personaggio": "Pinocchio",
+  "id_carrello": 1,
+  "nota": "riposo = filo nella posizione naturale (marionetta appesa e rilassata); tirato = filo tirato al massimo utile. Valori in microsecondi, da tarare col programma di prova.",
+  "canali": {
+    "testa_sx": {
+      "canale": 0,
+      "riposo": 1500,
+      "tirato": 1900
+    },
+    "testa_dx": {
+      "canale": 1,
+      "riposo": 1500,
+      "tirato": 1100
+    },
+    "mano_sx": {
+      "canale": 2,
+      "riposo": 1500,
+      "tirato": 2300
+    },
+    "mano_dx": {
+      "canale": 3,
+      "riposo": 1500,
+      "tirato": 700
+    },
+    "schiena": {
+      "canale": 4,
+      "riposo": 1500,
+      "tirato": 1100
+    },
+    "ginocchio_sx": {
+      "canale": 5,
+      "riposo": 1500,
+      "tirato": 2100
+    },
+    "ginocchio_dx": {
+      "canale": 6,
+      "riposo": 1500,
+      "tirato": 900
+    },
+    "riserva": {
+      "canale": 7,
+      "riposo": 1500,
+      "tirato": 1500
+    }
+  },
+  "altezza_mm": 180
+}
