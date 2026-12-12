@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Pinocchio - guida di stampa e montaggio</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+body{font-family:'DejaVu Sans',Arial,sans-serif;font-size:10pt;color:#1d1a17;line-height:1.4}
+h1{color:#b3261e;font-size:22pt;margin:0 0 4pt}
+h2{color:#b3261e;font-size:13pt;border-bottom:1.5pt solid #b3261e;padding-bottom:2pt;margin:14pt 0 6pt;page-break-after:avoid}
+.sub{color:#6b625a;margin-bottom:10pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 8pt;page-break-inside:avoid}
+th,td{border:0.6pt solid #cfc6bc;padding:3pt 5pt;text-align:left;vertical-align:top}
+th{background:#f4ece4}
+.imgs{display:flex;gap:6pt;flex-wrap:wrap;page-break-inside:avoid}
+.imgs figure{margin:0;flex:1;min-width:30%}
+.imgs img{width:100%;border:0.6pt solid #ddd}
+figcaption{font-size:8.5pt;color:#6b625a}
+.box{background:#fdf6ee;border-left:3pt solid #d9a066;padding:5pt 8pt;margin:6pt 0;page-break-inside:avoid}
+.pb{page-break-before:always}
+ol,ul{margin:2pt 0 6pt 16pt;padding:0}
+</style></head><body>
+<h1>Pinocchio da stampare</h1>
+<div class="sub">Guida di stampa e montaggio · fasi 1 e 2 del piano · Bambu Lab X1 Carbon · 11 dicembre 2026</div>
+<div class="imgs">
+<figure><img src="/mnt/project-files/modelli/anteprime/pinocchio_dipinto.png"><figcaption>Pinocchio montato, alto 18 cm, con un'idea di colorazione.</figcaption></figure>
+<figure><img src="/mnt/project-files/modelli/anteprime/pinocchio_appena_stampato.png"><figcaption>Come esce dalla stampante: monocolore, da dipingere.</figcaption></figure>
+<figure><img src="/mnt/project-files/modelli/anteprime/bilancino.png"><figcaption>Bilancino a una mano con bilanciere per le ginocchia e gancio.</figcaption></figure>
+</div>
+<div class="box"><b>Due ipotesi di partenza</b> (domande ancora aperte nel piano): stampa <b>monocolore</b> da dipingere (senza AMS) e bilancino a circa <b>60 cm</b> sopra la testa della marionetta. Se l'AMS c'è o il teatrino ha un'altra altezza, i file si adattano.</div>
+
+<h2>1. Cosa contiene la cartella</h2>
+<table><tr><th>File 3MF (pronti per Bambu Studio)</th><th>Materiale</th><th>Contenuto</th></tr>
+<tr><td>1_provino_snodo.3mf</td><td>PLA (forcelle e leve), PETG (perni)</td><td>Blocco con 3 forcelle, 3 leve con gioco 0,2 / 0,3 / 0,4 mm, 4 perni</td></tr>
+<tr><td>2_pinocchio_corpo_PLA.3mf</td><td>PLA</td><td>Testa, busto, 2 cosce, 2 gambe con piede, 2 braccia, 2 avambracci, mano destra e sinistra, 3 nasi (15 pezzi)</td></tr>
+<tr><td>3_bilancino_e_perni_PETG.3mf</td><td>PETG</td><td>Asta, barra testa, bilanciere ginocchia, gancio, pettine fermafili, 14 perni a scatto</td></tr>
+<tr><td>4_dima_anellini_filo.3mf</td><td>PLA o PETG</td><td>Dima per misurare, tagliare e piegare gli anellini di filo di collo e spalle</td></tr></table>
+<p>Nella cartella <b>stl</b> ci sono gli stessi pezzi uno per uno (il suffisso <i>_x2</i> indica che ne servono due), utili per ristampare un pezzo rotto. Nella cartella <b>anteprime</b> ci sono le immagini.</p>
+<p><b>Tutti i pezzi si stampano senza supporti</b>: sono già orientati sul piatto. Braccia, gambe e busto si stampano "di schiena" (il dorso piatto sul piatto), la testa in piedi sul collo, i nasi in piedi sul codolo, i perni sdraiati sul lato piatto.</p>
+
+<h2>2. Prima di tutto: il provino dello snodo</h2>
+<div class="imgs"><figure style="max-width:48%"><img src="/mnt/project-files/modelli/anteprime/provino_montato.png"><figcaption>Provino montato. Le tacche dicono il gioco: 1 = 0,2 mm, 2 = 0,3 mm, 3 = 0,4 mm.</figcaption></figure>
+<div style="flex:1">
+<ol>
+<li>Stampare il piatto 1 (forcelle e leve in PLA, i 4 perni in PETG).</li>
+<li>Infilare ogni leva nella forcella con lo stesso numero di tacche e spingere il perno finché fa "clic".</li>
+<li>Scegliere lo snodo che gira libero senza ballare.</li>
+</ol>
+<p>I file di Pinocchio e del bilancino sono fatti con il gioco <b>0,3 mm</b> (2 tacche): linguetta 4,0 mm, foro 4,3 mm.</p>
+<p>Prova anche il perno: deve entrare con un clic e uscire stringendo le due alette con una pinzetta.</p></div></div>
+
+<h2>3. Impostazioni di stampa</h2>
+<table><tr><th>Parametro</th><th>Pinocchio (PLA)</th><th>Perni e bilancino (PETG)</th></tr>
+<tr><td>Altezza layer</td><td>0,16 mm (testa e nasi anche 0,12 mm)</td><td>0,20 mm</td></tr>
+<tr><td>Pareti</td><td>3</td><td>4</td></tr>
+<tr><td>Riempimento</td><td>15 % gyroid</td><td>perni 100 %, bilancino 30 %</td></tr>
+<tr><td>Supporti</td><td colspan="2">nessuno</td></tr>
+<tr><td>Brim</td><td>solo sotto la testa (8 mm, con colla stick): poggia sull'occhiello del collo, 4 × 12 mm</td><td>sotto i perni (3 mm), sono piccoli</td></tr>
+<tr><td>Piatto</td><td>Textured PEI</td><td>Textured PEI con colla stick</td></tr></table>
+<p>Peso stimato: Pinocchio circa 40–45 g con le zavorre, bilancino circa 30 g. Dopo la stampa si ripassano i fori a mano: punta da 4,3 mm per gli snodi, da 1,5–1,8 mm per i fili.</p>
+
+<h2>4. Come sono fatti gli snodi</h2>
+<table><tr><th>Dove</th><th>Snodo</th><th>Movimento</th></tr>
+<tr><td>Ginocchia</td><td>S1 forcella e linguetta, con dente di fermo</td><td>si piegano solo all'indietro, da dritte a circa 110°; non vanno mai "al contrario"</td></tr>
+<tr><td>Gomiti</td><td>S1 con dente di fermo</td><td>si piegano solo in avanti, da dritti a circa 110°</td></tr>
+<tr><td>Anche</td><td>S1 libero</td><td>la gamba oscilla avanti e indietro di circa 95°</td></tr>
+<tr><td>Collo, spalle e polsi</td><td>occhielli sottili uniti da un anellino di filo saldato a stagno</td><td>la testa annuisce e gira, il braccio si alza di lato e in avanti, la mano dondola</td></tr></table>
+<p>Le ampiezze sono verificate al computer facendo ruotare i pezzi fino al contatto. Il perno a scatto è uguale per tutti gli snodi S1 e anche per il bilancino.</p>
+
+<h2>5. Montaggio della marionetta</h2>
+<ol>
+<li><b>Zavorre.</b> Nella suola di ogni piede c'è una sede esagonale: si spinge dentro un dado M4 con una goccia di colla. Non serve mettere in pausa la stampa.</li>
+<li><b>Gambe.</b> Coscia nella forcella del busto (anca) e gamba sulla linguetta della coscia (ginocchio). Il perno si infila <b>dall'esterno</b>: la testa resta sul fianco e le alette escono fra le due gambe, dove c'è spazio per stringerle con la pinzetta quando serve toglierlo.</li>
+<li><b>Braccia.</b> Avambraccio sulla linguetta del braccio (gomito). Montare il perno del gomito <b>prima</b> di chiudere l'anellino della spalla, quando il braccio è ancora libero: vicino al busto non c'è spazio per infilarlo.</li>
+<li><b>Collo, spalle e polsi: anellini di filo</b> (vedi la sezione 6). Ogni anellino passa nei due occhielli e si chiude con una goccia di stagno.</li>
+<li><b>Naso.</b> Si infila con le due alette in verticale (una in alto e una in basso) e si gira di un quarto di giro: resta bloccato. Il naso lungo, una volta girato, ha il rametto con la foglia verso l'alto. Per cambiarlo si gira al contrario e si sfila.</li>
+</ol>
+<div class="imgs"><figure style="max-width:48%"><img src="/mnt/project-files/modelli/anteprime/nasi_intercambiabili.png"><figcaption>I tre nasi: corto (1 cm), medio (2,2 cm), lungo con foglia (3,6 cm).</figcaption></figure>
+<figure style="max-width:48%"><img src="/mnt/project-files/modelli/anteprime/pinocchio_retro.png"><figcaption>Il retro: sedi dei nodi dietro le mani e le ginocchia, finestrella del filo della schiena.</figcaption></figure></div>
+
+<h2>6. Anellini di filo per collo, spalle e polsi</h2>
+<div class="imgs"><figure style="max-width:48%"><img src="/mnt/project-files/modelli/anteprime/graffette_collo_spalle.png"><figcaption>Gli anellini montati su collo, spalle e polsi (vista da dietro).</figcaption></figure>
+<figure style="max-width:48%"><img src="/mnt/project-files/modelli/anteprime/dima_anellini.png"><figcaption>La dima: due canali per misurare il filo e due mandrini per piegarlo.</figcaption></figure></div>
+<p><b>Filo:</b> Ø 1 mm, meglio <b>rame stagnato</b> o ferro zincato. Il ferro nudo si salda male: serve sempre un po' di flussante. Servono 5 anellini: uno per il collo (mandrino 12) e quattro per spalle e polsi (mandrino 10).</p>
+<ol>
+<li><b>Misura e taglio.</b> Appoggiare il filo nel canale della dima, con l'inizio contro il fermo, e tagliarlo alla tacca: 47 mm per il collo, 41 mm per spalle e polsi.</li>
+<li><b>Piegatura.</b> Infilare la punta del filo nel forellino accanto al mandrino giusto e avvolgerlo per un giro intero. Le due estremità si sovrappongono di circa 6 mm.</li>
+<li><b>Montaggio.</b> Aprire l'anellino allargando di lato le estremità, come un portachiavi. Infilarlo nei due occhielli e richiuderlo.</li>
+<li><b>Saldatura.</b> Girare l'anellino in modo che la sovrapposizione stia lontana dalla plastica. Stringere il filo con una pinza a becchi, che assorbe il calore. Mettere flussante e una goccia di stagno, rapidamente: il PLA si ammorbidisce già a 60 °C.</li>
+</ol>
+<p>I fori degli occhielli sono svasati da entrambi i lati, così il filo può inclinarsi e il pezzo si muove liberamente. Se un anellino si rompe, si taglia con un tronchesino e se ne fa uno nuovo con la dima.</p>
+
+<h2>7. Bilancino</h2>
+<p>Tre pezzi principali più il gancio, tutti in PETG:</p>
+<ul>
+<li><b>Barra testa</b>: si incastra a mezzo legno in punta all'asta e si blocca con un perno verticale.</li>
+<li><b>Bilanciere ginocchia</b>: sta fra le due guance davanti all'impugnatura, con un perno. Dondola di circa 27° per lato e poi si ferma da solo. Si spinge con il pollice.</li>
+<li><b>Gancio</b>: fra le altre due guance, con un perno. Appoggia sull'asta e non gira: serve ad appendere il bilancino a un chiodo o alla barra del teatrino.</li>
+<li><b>Anello del filo delle mani</b>: il foro svasato in punta all'asta, dove il filo scorre libero.</li>
+<li><b>Pettine fermafili</b>: le 6 tacche tengono i fili paralleli durante il trasporto.</li>
+</ul>
+<p>L'asta è piena (14 × 10,6 mm in PETG) ed è già abbastanza rigida: il tondino interno previsto nel piano non serve.</p>
+
+<h2>8. Fili (6 attacchi)</h2>
+<div class="imgs"><figure style="max-width:49%"><img src="/mnt/project-files/modelli/anteprime/schema_fili.png"><figcaption>Ogni filo con il suo numero, dalla marionetta al bilancino.</figcaption></figure>
+<figure style="max-width:49%"><img src="/mnt/project-files/modelli/anteprime/schema_fili_bilancino_pianta.png"><figcaption>Il bilancino visto dall'alto: il foro di ogni filo.</figcaption></figure></div>
+<table><tr><th>N.</th><th>Sulla marionetta</th><th>Sul bilancino</th><th>Lunghezza di partenza*</th></tr>
+<tr><td>1–2</td><td>testa: foro passante da orecchio a orecchio. Ogni filo entra da un lato e si annoda nella sede dell'orecchio opposto</td><td>estremità della barra testa</td><td>60 cm ciascuno</td></tr>
+<tr><td>3</td><td>mani: un unico filo da mano a mano, annodato nella sede sul dorso di ogni mano</td><td>passa libero nell'anello in punta</td><td>142 cm in tutto</td></tr>
+<tr><td>4</td><td>schiena: entra dall'alto dietro al collo, nodo nella finestrella sul dorso</td><td>coda dell'asta</td><td>64 cm</td></tr>
+<tr><td>5–6</td><td>ginocchia: foro sopra il ginocchio, nodo nella sede dietro la coscia</td><td>estremità del bilanciere</td><td>71 cm ciascuno</td></tr></table>
+<p style="font-size:8.5pt;color:#6b625a">* Con la barra testa a 60 cm sopra le orecchie. Aggiungere 10 cm a ogni filo per i nodi e i bottoni di regolazione. Sul bilancino ogni filo passa nel foro e si annoda nella sede sopra. La taratura si fa come nella sezione 10 del piano.</p>
+
+<h2>9. Differenze rispetto al piano</h2>
+<ul>
+<li><b>Collo, spalle e polsi con anellini di filo saldato</b> invece del cordino, su occhielli sottili.</li>
+<li><b>Mani separate</b> dall'avambraccio, per avere lo snodo ad anellino ai polsi come previsto nella tabella degli snodi. In tutto le braccia sono 6 pezzi invece di 4.</li>
+<li><b>Nessun supporto</b>, nemmeno sotto mento e cappello: il mento è a 45° e il cappello è un cono.</li>
+<li><b>Zavorre</b> inserite a pressione dalla suola, invece che con la pausa di stampa.</li>
+<li><b>Gancio stampato</b> e montato con un perno, invece che avvitato. Non serve il tondino interno dell'asta.</li>
+<li>Nel piatto PETG ci sono <b>14 perni</b>: 6 per la marionetta, 3 per il bilancino e 5 di scorta.</li>
+</ul>
+</body></html>

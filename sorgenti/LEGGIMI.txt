@@ -1,0 +1,5 @@
+Sorgenti Python (manifold3d, trimesh, numpy, matplotlib) dei modelli di Pinocchio.
+pip install manifold3d trimesh networkx lxml matplotlib scipy
+parts.py: corpo e nasi (quote in testa al file: gioco, fori, perno). controller.py: bilancino. provino.py: provino.
+check.py / check2.py: verifica rotazioni degli snodi. overhang.py: sbalzi. export.py: STL + 3MF. renders.py: anteprime.
+Lanciare da questa cartella; export.py scrive in /mnt/project-files/modelli/.

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# File temporanei di slicer e generazione
+*.gcode
+*.gcode.3mf
+*.bgcode
+*.pkl
+out/
+tmp/

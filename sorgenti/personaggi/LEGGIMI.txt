@@ -1,0 +1,8 @@
+Sorgenti dei sei personaggi (Geppetto, Grillo, Gatto, Volpe, Fata Turchina, Mangiafuoco).
+pip install manifold3d trimesh networkx lxml matplotlib scipy
+snodi.py: quote comuni (gioco 0,3: linguetta 4,0, foro 4,3; anellini di filo Ø1 su occhielli da 4 mm).
+figura.py: figura parametrica (busto, gambe, braccia, testa base). personaggi.py: i sei personaggi e i colori AMS.
+prep.py: orientamento di stampa e zone colore. bambu3mf.py: scrittura 3MF multicolore per Bambu Studio.
+export_pers.py: STL, STL per colore, 3MF (scrive in /home/claude/out/, poi copiare in modelli/).
+renders_pers.py: anteprime. check_all.py: sbalzi, sovrapposizioni. sweep.py: ampiezza snodi.
+Lanciare da questa cartella.

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marionette di Pinocchio, piano</title>
+<style>
+/* VOICE  documento di lavoro, caldo ma tecnico
+   IDEA   il quaderno di bottega di Geppetto: tavole quotate e note a margine
+   PICTURE la marionetta appesa al bilancino sotto il sipario, poi tavole tecniche
+   COLOUR carta calda, rosso sipario, legno, blu-petrolio per i fili
+   TYPE   Inter Display per titoli, Inter per il testo
+   LAYOUT A4 verticale, una sezione per pagina, testo accanto o sotto la tavola */
+@page{size:A4;margin:14mm 14mm 16mm}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#fff;color:#1d1a17;font:10.5pt/1.5 Inter,"Liberation Sans",sans-serif}
+h1,h2,h3{font-family:"Inter Display",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:34pt;font-weight:800}
+h2{font-size:20pt;font-weight:800;color:#b3261e;margin-bottom:3mm}
+h3{font-size:12pt;font-weight:700;margin:4mm 0 1.5mm}
+p{margin:0 0 2.5mm}
+section{break-before:page}
+.cover{display:grid;grid-template-columns:1fr 1fr;gap:6mm;align-items:start}
+.lead{font-size:12.5pt;line-height:1.45;margin:4mm 0}
+.box{background:#f6ece0;border-radius:3mm;padding:4mm 5mm;margin:3mm 0}
+.box.red{background:#b3261e;color:#fff}
+.box.red h3{color:#fff;margin-top:0}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:3mm;margin:4mm 0}
+.kpi div{border-top:2px solid #1d1a17;padding-top:1.5mm}
+.kpi b{display:block;font:800 20pt/1 "Inter Display",Inter,sans-serif}
+.kpi span{font-size:9pt;color:#6b625a}
+figure{margin:2mm 0 3mm}
+figure svg{width:100%;height:auto;display:block}
+.tight svg{max-height:50mm}
+.mont svg{max-height:88mm}
+figcaption{font-size:9pt;color:#6b625a;margin-top:1.5mm}
+svg text{font-family:Inter,sans-serif}
+svg .lb{font-size:13px;font-weight:700;fill:#1d1a17}
+svg .sm{font-size:11.5px;fill:#1d1a17}
+svg .b{font-weight:700}
+svg .num{font-size:12px;font-weight:800;fill:#fff;text-anchor:middle}
+svg .big{font-size:22px;font-weight:800}
+table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:2mm 0 3mm}
+th{text-align:left;font-weight:700;border-bottom:1.5px solid #1d1a17;padding:1.5mm 2mm 1.5mm 0}
+td{border-bottom:.5px solid #d8cfc4;padding:1.4mm 2mm 1.4mm 0;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:6mm;align-items:start}
+.leg{display:flex;gap:6mm;flex-wrap:wrap;font-size:9.5pt;margin:1mm 0 2mm}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:3px solid;vertical-align:-1px;margin-right:4px}
+.n1{display:inline-block;width:18px;height:18px;border-radius:50%;background:#1d1a17;color:#fff;font-weight:800;font-size:9pt;text-align:center;line-height:18px;margin-right:4px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:3px;border:.5px solid #0003}
+ul,ol{margin:0 0 2.5mm;padding-left:5mm}
+li{margin-bottom:1mm}
+.foot{font-size:8.5pt;color:#6b625a;margin-top:4mm}
+.check td:first-child{width:7mm;font-size:12pt}
+</style>
+</head>
+<body>
+
+<!-- ============ COPERTINA ============ -->
+<div class="cover">
+ <div>
+  <h1>Marionette di Pinocchio stampate in 3D</h1>
+  <p class="lead">Un progetto per la classe: sette marionette a fili dei personaggi di Pinocchio, alte 15–20 cm, stampate in 3D e poi dipinte e montate dai ragazzi. Sono pensate per essere mosse da bambini di circa 10 anni con una mano sola.</p>
+  <div class="kpi">
+   <div><b>7</b><span>personaggi, stessa scala e stessi snodi</span></div>
+   <div><b>6 fili</b><span>al massimo per marionetta</span></div>
+   <div><b>1 mano</b><span>bilancino con gancio e bilanciere gambe</span></div>
+   <div><b>0</b><span>supporti di stampa per snodi e perni</span></div>
+  </div>
+  <div class="box red">
+   <h3>Come leggere questo documento</h3>
+   <p>Chi vuole solo l'idea generale può guardare i disegni e leggere le sezioni 5 (come si muove la marionetta), 6 (i personaggi) e 10 (come si costruisce, passo per passo). Le sezioni 3, 4 e 7 sono i dettagli tecnici per chi stampa.</p>
+  </div>
+  <p class="foot">Teatro di Pinocchio · piano di progetto · 11 dicembre 2026</p>
+ </div>
+ <figure>{{COVER}}
+  <figcaption>Come funziona: la marionetta pende dal bilancino con sei fili. Il tratteggio è il filo della schiena.</figcaption>
+ </figure>
+</div>
+
+<!-- ============ 1-2 ============ -->
+<section>
+<h2>1. Requisiti e decisioni prese</h2>
+<table>
+<tr><th>Tema</th><th>Requisito</th><th>Decisione nel piano</th></tr>
+<tr><td>Altezza</td><td>15–20 cm</td><td>Pinocchio 18 cm come riferimento; tutti i personaggi umani fra 16,5 e 20 cm; Grillo Parlante 7 cm.</td></tr>
+<tr><td>Stampante</td><td>Bambu Lab X1 Carbon, piano 256 × 256 mm</td><td>Ogni personaggio entra in un solo piatto. Profili e file 3MF pronti per Bambu Studio.</td></tr>
+<tr><td>Materiali</td><td>PLA, PETG o ABS</td><td>PLA per testa, busto e arti (facile da colorare); PETG per perni e parti che flettono. ABS non necessario.</td></tr>
+<tr><td>Chi manovra</td><td>Ragazzi di circa 10 anni</td><td>Bilancino a una mano, 6 fili al massimo, movimenti principali con gesti naturali del polso.</td></tr>
+<tr><td>Robustezza</td><td>Deve resistere a urti e cadute</td><td>Snodi sovradimensionati (perno Ø 4 mm, pareti ≥ 3 mm), nessuna parte sottile sotto i 2,4 mm.</td></tr>
+<tr><td>Fili</td><td>Non devono aggrovigliarsi</td><td>Treccia da pesca opaca (non torce), gancio per appendere e pettine fermafili.</td></tr>
+<tr><td>Pinocchio</td><td>Naso che si allunga</td><td>Naso intercambiabile a baionetta: corto, medio, lungo (anche con rametto e foglia).</td></tr>
+</table>
+
+<h2 style="margin-top:6mm">2. Architettura comune a tutti</h2>
+<p>Tutti i personaggi condividono le stesse parti di base, così una sola serie di prove vale per tutto il teatrino e i pezzi rotti si ristampano in minuti.</p>
+<div class="two">
+<div>
+<h3>Parti standard</h3>
+<ul>
+<li><b>Busto unico</b> (torace e bacino insieme): meno snodi, marionetta più stabile.</li>
+<li><b>Arti a due segmenti</b> con mani e piedi integrati nell'ultimo pezzo.</li>
+<li><b>Due soli tipi di snodo</b>: cerniera con fermo (S1) e snodo libero ad anelli (S2).</li>
+<li><b>Un solo perno</b> per tutti: Ø 4 mm, in PETG, con testa a scatto.</li>
+<li><b>Zavorre</b>: un dado M4 annegato in ogni piede e nelle mani dei personaggi più grandi, perché la marionetta "cada" bene e stia dritta.</li>
+</ul>
+</div>
+<div>
+<h3>Cosa cambia da un personaggio all'altro</h3>
+<ul>
+<li>Testa, cappello, capelli e accessori (bastone, barba, coda).</li>
+<li>Larghezza del busto e lunghezza degli arti, in proporzione all'altezza.</li>
+<li>Numero di fili: la Fata ha la gonna lunga e non usa i fili delle ginocchia; il Grillo usa una stecca semplice a 3 fili.</li>
+</ul>
+<div class="box"><b>Peso obiettivo:</b> 30–45 g per un personaggio di 18 cm (riempimento 15 %). Abbastanza pesante da stare dritto sui fili, abbastanza leggero da non stancare il braccio di un ragazzo.</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 3 SNODO ============ -->
+<section>
+<h2>3. Lo snodo standard</h2>
+<p>Lo snodo principale è una <b>forcella con linguetta</b> tenuta insieme da un perno a scatto. Il perno si inserisce a mano con un "clic" e si toglie con una pinzetta, così un pezzo rotto si sostituisce senza colla.</p>
+<figure>{{SNODO}}
+<figcaption>Sezione dello snodo S1: la forcella (A) abbraccia la linguetta (B); il perno attraversa entrambe e si blocca con le due alette elastiche.</figcaption>
+</figure>
+<figure class="tight">{{TIPI}}
+<figcaption>I due tipi di snodo e il trucco per stampare il perno senza supporti.</figcaption>
+</figure>
+<div class="two">
+<div>
+<h3>Dove si usa ciascun tipo</h3>
+<table>
+<tr><th>Snodo</th><th>Tipo</th><th>Perché</th></tr>
+<tr><td>Gomiti</td><td>S1</td><td>si piegano in un solo verso, come il vero gomito</td></tr>
+<tr><td>Anche</td><td>S1</td><td>la gamba oscilla avanti e indietro, non di lato</td></tr>
+<tr><td>Ginocchia</td><td>S1 con fermo</td><td>niente ginocchio "al contrario"; la camminata è credibile</td></tr>
+<tr><td>Collo</td><td>S2</td><td>la testa ruota e annuisce liberamente</td></tr>
+<tr><td>Spalle</td><td>S2</td><td>il braccio si alza in tutte le direzioni</td></tr>
+<tr><td>Polsi</td><td>S2</td><td>mani morbide che "seguono" il gesto</td></tr>
+</table>
+</div>
+<div>
+<h3>Quote e tolleranze di partenza</h3>
+<table>
+<tr><th>Elemento</th><th class="n">Valore</th></tr>
+<tr><td>Perno</td><td class="n">Ø 4,0 mm</td></tr>
+<tr><td>Foro</td><td class="n">Ø 4,3 mm</td></tr>
+<tr><td>Gioco laterale</td><td class="n">0,3 mm per lato</td></tr>
+<tr><td>Parete minima attorno al foro</td><td class="n">3 mm</td></tr>
+<tr><td>Spessore minimo di qualsiasi parte</td><td class="n">2,4 mm</td></tr>
+<tr><td>Escursione ginocchio</td><td class="n">0°–110°</td></tr>
+</table>
+<p><b>Provino di tolleranza (fase 1):</b> un piccolo pezzo con tre snodi a gioco 0,2 / 0,3 / 0,4 mm, da stampare in PLA e PETG. Scegliamo quello che gira libero senza ballare e lo usiamo per tutti i personaggi.</p>
+</div>
+</div>
+</section>
+
+<!-- ============ 4 SCHEMA ============ -->
+<section>
+<h2>4. Pinocchio: snodi e punti di attacco dei fili</h2>
+<div class="two">
+<figure>{{SCHEMA}}
+<figcaption>Vista frontale di Pinocchio (18 cm). Cerchi rossi: snodi S1; cerchi blu: snodi S2; numeri neri: attacchi dei fili.</figcaption>
+</figure>
+<div>
+<div class="leg"><span><i class="dot" style="border-color:#b3261e"></i>S1 cerniera</span><span><i class="dot" style="border-color:#1f6f8b"></i>S2 anelli</span></div>
+<h3>I sei fili</h3>
+<table>
+<tr><th>N.</th><th>Attacco sulla marionetta</th><th>Sul bilancino</th></tr>
+<tr><td><span class="n1">1</span></td><td>testa, lato sinistro (all'orecchio)</td><td>barra testa, sinistra</td></tr>
+<tr><td><span class="n1">2</span></td><td>testa, lato destro</td><td>barra testa, destra</td></tr>
+<tr><td><span class="n1">3</span></td><td>mani: un filo unico da mano a mano</td><td>passa libero nell'anello</td></tr>
+<tr><td><span class="n1">4</span></td><td>schiena, fra le scapole</td><td>coda dell'asta</td></tr>
+<tr><td><span class="n1">5</span></td><td>ginocchio sinistro, sopra lo snodo</td><td>bilanciere, sinistra</td></tr>
+<tr><td><span class="n1">6</span></td><td>ginocchio destro</td><td>bilanciere, destra</td></tr>
+</table>
+<p>Il <b>filo 3 è il trucco principale</b>: è un solo filo che scorre in un anello. Inclinando il bilancino di lato, una mano sale e l'altra scende senza usare la seconda mano.</p>
+<p>Ogni attacco è un <b>foro passante da 1,5 mm</b> con una piccola sede per il nodo, così il filo non si sfila e si sostituisce facilmente.</p>
+<h3>Parti da stampare (Pinocchio)</h3>
+<table>
+<tr><th>Parte</th><th class="n">Pezzi</th><th>Materiale</th></tr>
+<tr><td>Testa con cappello</td><td class="n">1</td><td>PLA</td></tr>
+<tr><td>Nasi intercambiabili</td><td class="n">3</td><td>PLA</td></tr>
+<tr><td>Busto</td><td class="n">1</td><td>PLA</td></tr>
+<tr><td>Braccia e avambracci con mano</td><td class="n">4</td><td>PLA</td></tr>
+<tr><td>Cosce e gambe con piede</td><td class="n">4</td><td>PLA</td></tr>
+<tr><td>Perni a scatto (più 4 di scorta)</td><td class="n">10</td><td>PETG</td></tr>
+</table>
+</div>
+</div>
+</section>
+
+<!-- ============ 5 BILANCINO ============ -->
+<section>
+<h2>5. Il bilancino semplificato a una mano</h2>
+<p>Il bilancino è un'asta di circa 18 cm con due barre trasversali e un gancio. Si tiene come un manubrio dall'impugnatura; il pollice arriva al bilanciere delle gambe. Si stampa in PETG in tre pezzi incastrati, con un tondino di legno o carbonio da 6 mm dentro l'asta come irrigidimento opzionale.</p>
+<figure>{{BILANCINO}}
+<figcaption>Bilancino in pianta e di fianco. I numeri corrispondono ai fili della sezione 4.</figcaption>
+</figure>
+<div class="two">
+<div>
+<h3>Gesto → movimento</h3>
+<table>
+<tr><th>Il ragazzo fa…</th><th>La marionetta…</th></tr>
+<tr><td>dondola il bilanciere con il pollice</td><td>cammina (ginocchia alternate)</td></tr>
+<tr><td>inclina il bilancino a destra o sinistra</td><td>alza una mano e saluta</td></tr>
+<tr><td>inclina in avanti</td><td>abbassa la testa e si inchina</td></tr>
+<tr><td>ruota il polso</td><td>gira la testa e il corpo</td></tr>
+<tr><td>abbassa tutto il bilancino</td><td>si siede o si accascia</td></tr>
+<tr><td>piccoli colpi verso l'alto</td><td>salta</td></tr>
+</table>
+</div>
+<div>
+<h3>Perché i fili non si aggrovigliano</h3>
+<ul>
+<li><b>Gancio</b> in testa al bilancino: a fine spettacolo si appende a un chiodo o all'apposita barra del teatrino e i fili restano dritti.</li>
+<li><b>Pettine fermafili</b> stampato: una clip con 6 tacche che tiene i fili paralleli durante il trasporto.</li>
+<li><b>Treccia da pesca in PE</b> 0,3 mm opaca: non ha memoria e non si arriccia come il nylon.</li>
+<li><b>Bottoni di regolazione</b> a due fori su ogni filo: si accorcia o allunga senza rifare i nodi.</li>
+<li><b>Colori diversi alle estremità</b> (puntino di vernice sul bilancino): ogni foro ha il suo colore, rimontare è facile.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============ 6 SCALA ============ -->
+<section>
+<h2>6. I personaggi in scala</h2>
+<figure>{{SCALA}}
+<figcaption>Tutti i personaggi sullo stesso righello. La fascia rosata è l'intervallo 15–20 cm richiesto; il Grillo Parlante è volutamente piccolo, in scala con gli altri.</figcaption>
+</figure>
+<table>
+<tr><th>Personaggio</th><th class="n">Altezza</th><th class="n">Fili</th><th>Dettagli e note di progetto</th></tr>
+<tr><td><b>Pinocchio</b></td><td class="n">18 cm</td><td class="n">6</td><td>Cappello a cono, colletto bianco, naso a baionetta in 3 lunghezze. Prototipo di riferimento.</td></tr>
+<tr><td><b>Geppetto</b></td><td class="n">19,5 cm</td><td class="n">6</td><td>Parrucca gialla e baffi bianchi; busto più largo; può tenere in mano un martello stampato.</td></tr>
+<tr><td><b>Grillo Parlante</b></td><td class="n">7 cm</td><td class="n">3</td><td>Corpo unico con zampe snodate a S2, antenne in filo di nylon rigido. Controllo a stecca singola: testa, corpo, zampe.</td></tr>
+<tr><td><b>Gatto</b></td><td class="n">16,5 cm</td><td class="n">6</td><td>Orecchie corte, baffi, occhiali scuri da "finto cieco"; coda snodata a catenella di anelli.</td></tr>
+<tr><td><b>Volpe</b></td><td class="n">17,5 cm</td><td class="n">6</td><td>Muso appuntito e orecchie lunghe, coda folta con punta bianca, zampa "zoppa" fissata un po' piegata.</td></tr>
+<tr><td><b>Fata Turchina</b></td><td class="n">19 cm</td><td class="n">5</td><td>Capelli turchini, gonna a campana rigida che nasconde le gambe: niente fili alle ginocchia, quinto filo alla schiena per farla "fluttuare".</td></tr>
+<tr><td><b>Mangiafuoco</b></td><td class="n">20 cm</td><td class="n">6</td><td>Il più grosso: busto largo, barba nera lunga stampata a parte (si toglie per dipingere). Zavorre nelle mani per gesti più pesanti.</td></tr>
+</table>
+</section>
+
+<!-- ============ 7-8 STAMPA E COLORI ============ -->
+<section>
+<h2>7. Impostazioni di stampa (Bambu Lab X1 Carbon)</h2>
+<table>
+<tr><th>Parametro</th><th>Corpo, testa, arti</th><th>Perni e bilancino</th></tr>
+<tr><td>Materiale</td><td>PLA (Bambu PLA Basic o Matte)</td><td>PETG (Bambu PETG HF)</td></tr>
+<tr><td>Ugello e altezza layer</td><td>0,4 mm · 0,16 mm (teste 0,12 mm)</td><td>0,4 mm · 0,20 mm</td></tr>
+<tr><td>Pareti</td><td>3</td><td>4</td></tr>
+<tr><td>Riempimento</td><td>15 % gyroid</td><td>perni 100 %, bilancino 30 %</td></tr>
+<tr><td>Supporti</td><td>solo sotto mento e cappello, "tree" facili da staccare</td><td>nessuno</td></tr>
+<tr><td>Piatto</td><td>Textured PEI</td><td>Textured PEI, con colla stick</td></tr>
+<tr><td>Tempo stimato</td><td>4–6 ore per personaggio</td><td>circa 1,5 ore per bilancino</td></tr>
+</table>
+<p>Se la stampante ha l'<b>AMS</b>, si possono preparare i file con alcune parti già nel colore finale (pantaloni, cappello, gonna) e ridurre molto il lavoro di pittura.</p>
+
+<h2 style="margin-top:6mm">8. Colorazione</h2>
+<div class="two">
+<div>
+<h3>Procedimento</h3>
+<ul>
+<li>Carteggiatura leggera (grana 220–400) delle parti a vista.</li>
+<li>Primer spray grigio chiaro o bianco per plastica, due mani leggere.</li>
+<li>Acrilici per modellismo o da hobbistica, a pennello: prima le campiture grandi, poi i dettagli (occhi, guance).</li>
+<li>Vernice trasparente opaca a spruzzo per proteggere dagli urti.</li>
+<li>Non verniciare dentro fori e forcelle: lo snodo deve restare libero.</li>
+</ul>
+<p>È un lavoro adatto ai ragazzi stessi: ciascuno può dipingere il proprio personaggio.</p>
+</div>
+<div>
+<h3>Colori consigliati</h3>
+<table>
+<tr><th>Personaggio</th><th>Palette</th></tr>
+<tr><td>Pinocchio</td><td><i class="sw" style="background:#e8b98a"></i><i class="sw" style="background:#c8102e"></i><i class="sw" style="background:#e9c46a"></i><i class="sw" style="background:#2e6fb5"></i><i class="sw" style="background:#f4f1e8"></i></td></tr>
+<tr><td>Geppetto</td><td><i class="sw" style="background:#f0c9a0"></i><i class="sw" style="background:#6b4f2a"></i><i class="sw" style="background:#e9b949"></i><i class="sw" style="background:#4a4a4a"></i></td></tr>
+<tr><td>Grillo Parlante</td><td><i class="sw" style="background:#6dbb3c"></i><i class="sw" style="background:#3f8a2a"></i><i class="sw" style="background:#1d1a17"></i></td></tr>
+<tr><td>Gatto</td><td><i class="sw" style="background:#8a8f98"></i><i class="sw" style="background:#55606e"></i><i class="sw" style="background:#1d1a17"></i></td></tr>
+<tr><td>Volpe</td><td><i class="sw" style="background:#e07a2e"></i><i class="sw" style="background:#7a5a3a"></i><i class="sw" style="background:#ffffff"></i></td></tr>
+<tr><td>Fata Turchina</td><td><i class="sw" style="background:#f3d3b8"></i><i class="sw" style="background:#3fa7d6"></i><i class="sw" style="background:#2a8fd0"></i></td></tr>
+<tr><td>Mangiafuoco</td><td><i class="sw" style="background:#e0a27a"></i><i class="sw" style="background:#8e1b1b"></i><i class="sw" style="background:#1b1b1b"></i><i class="sw" style="background:#3a2a1a"></i></td></tr>
+</table>
+</div>
+</div>
+</section>
+
+<!-- ============ 9-11 FASI ============ -->
+<section>
+<h2>9. Le quattro fasi del progetto</h2>
+<figure>{{FASI}}
+<figcaption>Ogni fase si chiude con una prova pratica prima di passare alla successiva.</figcaption>
+</figure>
+<table>
+<tr><th>Fase</th><th>Cosa ricevi</th><th>Come la verifichiamo</th></tr>
+<tr><td><b>1. Snodi e bilancino</b></td><td>STL/3MF del provino di tolleranza, del perno e del bilancino con pettine fermafili</td><td>Lo snodo gira libero senza ballare; il perno entra con un clic; il bilancino regge 100 g appeso al gancio.</td></tr>
+<tr><td><b>2. Prototipo Pinocchio</b></td><td>3MF completo di Pinocchio con i 3 nasi, schema dei fili con lunghezze</td><td>Un ragazzo lo fa camminare, salutare e inchinare dopo 5 minuti di prova.</td></tr>
+<tr><td><b>3. Altri sei personaggi</b></td><td>3MF di Geppetto, Grillo, Gatto, Volpe, Fata e Mangiafuoco</td><td>Stessi perni e stesso bilancino; ogni personaggio sta dritto da appeso.</td></tr>
+<tr><td><b>4. Kit finale</b></td><td>Tutti i file per Bambu Studio, guida di montaggio illustrata, elenco materiali, guida colori</td><td>Montaggio completo seguendo solo la guida.</td></tr>
+</table>
+
+<h2 style="margin-top:5mm;font-size:16pt">Ancora da decidere</h2>
+<ul>
+<li><b>Lunghezza dei fili:</b> quanto è alto il teatrino dal ponte dei manovratori al palco? In mancanza di misure si parte da 60 cm.</li>
+<li><b>AMS:</b> se la stampante ha l'AMS, alcune parti escono già nel colore finale.</li>
+<li><b>Copie:</b> una marionetta per personaggio, o qualche doppione di Pinocchio?</li>
+<li><b>Fili alle ginocchia:</b> su tutti, o una versione a 4 fili (testa, mani, schiena) per chi inizia?</li>
+</ul>
+</section>
+<!-- ============ 10 REALIZZAZIONE ============ -->
+<section>
+<h2>10. Fasi di realizzazione, passo per passo</h2>
+<p>Come si costruisce una marionetta, dal file alla prova in scena. I tempi sono per un personaggio di 18 cm; i passi 2–9 si possono fare in classe, con i ragazzi che lavorano a coppie.</p>
+<figure>{{PERCORSO}}
+<figcaption>I nove passi. In rosso i due che richiedono più attenzione: la stampa e il montaggio dei fili.</figcaption>
+</figure>
+<table class="steps">
+<tr><th>Passo</th><th>Cosa si fa</th><th>Controllo prima di andare avanti</th></tr>
+<tr><td><b>1. Stampa</b></td><td>Si caricano i file 3MF in Bambu Studio: piatto 1 con testa, busto e arti in PLA; piatto 2 con perni e bilancino in PETG. Nei piedi il file prevede una pausa automatica: si infila un dado M4 nella sua sede e si riprende la stampa.</td><td>Nessun filo di plastica dentro i fori; i dadi sono coperti.</td></tr>
+<tr><td><b>2. Rifinitura</b></td><td>Si staccano i pochi supporti sotto mento e cappello, si carteggiano le sbavature, si ripassano i fori a mano con una punta da 4,3 mm (snodi) e da 1,5 mm (fili).</td><td>Il perno entra nel foro senza forzare.</td></tr>
+<tr><td><b>3. Prova a secco</b></td><td>Si monta tutta la marionetta senza colla e senza colore, solo con perni e anelli.</td><td>Ogni snodo gira libero; il ginocchio si ferma dritto; la marionetta appesa per la testa sta dritta.</td></tr>
+<tr><td><b>4. Colorazione</b></td><td>Si smonta, si dà il primer, poi gli acrilici (prima le campiture, poi occhi e guance) e infine il trasparente opaco. Fori e forcelle si proteggono con uno stuzzicadenti infilato.</td><td>Vernice asciutta da 24 ore; gli snodi girano ancora liberi.</td></tr>
+<tr><td><b>5. Assemblaggio</b></td><td>Perni a scatto su gomiti, anche e ginocchia; anelli di cordino annodati su collo, spalle e polsi, con una goccia di colla sul nodo. Si innesta il naso.</td><td>Tirando con forza moderata un braccio, nulla si sfila.</td></tr>
+<tr><td><b>6. Bilancino</b></td><td>Si incastrano asta, barra testa e bilanciere; si mette il perno del bilanciere e si avvita il gancio. Un puntino di colore accanto a ogni foro aiuta a riconoscerli.</td><td>Il bilanciere dondola liberamente; il gancio regge la marionetta.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>10. Fasi di realizzazione (continua)</h2>
+<h3>7. Montaggio dei fili</h3>
+<p>È il passo più delicato e va fatto in due: uno tiene, l'altro lega. Si appende il bilancino a un gancio fisso, all'altezza di lavoro, con la marionetta in piedi sul tavolo esattamente sotto. Così tutti i fili si misurano con la marionetta in posizione naturale.</p>
+<ol>
+<li><b>Testa</b> (fili 1 e 2): stabiliscono l'altezza. La marionetta deve stare con i piedi appena appoggiati.</li>
+<li><b>Schiena</b> (filo 4): un filo leggermente lento, deve tendersi solo quando si inclina il bilancino in avanti.</li>
+<li><b>Ginocchia</b> (fili 5 e 6): con il bilanciere orizzontale e le gambe dritte.</li>
+<li><b>Mani</b> (filo 3): un unico filo da mano a mano passato nell'anello, con le braccia distese lungo i fianchi.</li>
+</ol>
+<p>Ogni filo si lega con un nodo doppio nella sede del foro, passa nel bottone di regolazione e si blocca con una goccia di colla solo dopo la taratura.</p>
+<figure class="mont">{{MONTAGGIO}}
+<figcaption>Il bilancino resta appeso a un gancio fisso mentre si legano i fili, nell'ordine indicato.</figcaption>
+</figure>
+<table class="steps">
+<tr><th>Passo</th><th>Cosa si fa</th><th>Controllo prima di andare avanti</th></tr>
+<tr><td><b>8. Taratura</b></td><td>Si stacca il bilancino dal gancio e si prova ogni gesto della tabella della sezione 5. Si correggono le lunghezze con i bottoni di regolazione, poi si fissano i nodi con la colla.</td><td>Cammina, saluta con entrambe le mani, si inchina e torna dritta da sola.</td></tr>
+<tr><td><b>9. Prova e cura</b></td><td>Prima prova con i ragazzi: cinque minuti di gioco libero, poi una piccola scena. Dopo ogni uso il bilancino si appende al gancio e i fili si chiudono nel pettine fermafili.</td><td>Se un filo si consuma o un perno si rompe, si sostituisce solo quel pezzo: i file restano disponibili per ristamparlo.</td></tr>
+</table>
+<div class="box"><b>Per la classe e le famiglie:</b> i passi 1 e 7 conviene prepararli da un adulto; rifinitura, colorazione, assemblaggio e prove sono adatti ai ragazzi. Un personaggio completo richiede circa due incontri di lavoro più il tempo di asciugatura del colore.<br><b>Sicurezza:</b> primer spray, trasparente e colla si usano solo da adulti, all'aperto o in una stanza ben aerata; per carteggiare bastano carta abrasiva e guanti. I perni sono piccoli: teniamoli lontani dai fratellini più piccoli.</div>
+</section>
+
+
+</body>
+</html>
