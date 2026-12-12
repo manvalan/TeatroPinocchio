@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Marionette robotiche – proposta di architettura</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10pt; color:#1d1a17; line-height:1.42; }
+h1 { color:#b3261e; font-size:21pt; margin:0 0 2mm; }
+h2 { color:#1f6f8b; font-size:13.5pt; border-bottom:2px solid #d9a066; padding-bottom:1mm; margin:7mm 0 2.5mm; page-break-after:avoid; }
+h3 { font-size:11pt; margin:4mm 0 1.5mm; color:#6b3d14; page-break-after:avoid; }
+.sub { color:#6b625a; margin-bottom:5mm; }
+.box { background:#f6efe6; border-left:4px solid #b3261e; padding:3mm 4mm; margin:3mm 0; }
+.ok { background:#e9f3f6; border-left:4px solid #1f6f8b; padding:3mm 4mm; margin:3mm 0; }
+table { border-collapse:collapse; width:100%; font-size:9pt; margin:2mm 0; page-break-inside:avoid; }
+th, td { border:1px solid #cdbfae; padding:1.3mm 2mm; text-align:left; vertical-align:top; }
+th { background:#efe3d3; }
+td.n { text-align:right; white-space:nowrap; }
+figure { margin:3mm 0; text-align:center; page-break-inside:avoid; }
+figcaption { font-size:8.5pt; color:#6b625a; margin-top:1mm; }
+.pb { page-break-before:always; }
+code { font-size:8.8pt; background:#f3eee8; padding:0 1mm; }
+ul, ol { margin:1mm 0 2mm 5mm; padding-left:4mm; }
+li { margin-bottom:0.8mm; }
+.small { font-size:8.5pt; color:#6b625a; }
+</style></head><body>
+
+<h1>Marionette robotiche di Pinocchio</h1>
+<div class="sub">Proposta di architettura: servo sui fili, carrello a 3 cavi, corsie mobili, regia con Raspberry Pi · versione 2 con le scelte di Michele · da approvare · 12 dicembre 2026</div>
+
+<div class="box"><b>In breve.</b> Ognuno degli <b>8 personaggi ha il suo carrello-bilancino robot</b>, tutto stampato in 3D: un piccolo telaio con un microservo per ogni filo
+e un ESP32-C6 che riceve i comandi via radio. In scena ci sono al massimo <b>4 personaggi insieme</b>, uno per <b>corsia</b>. Ogni corsia è un <b>ponte mobile</b> di legno
+sopra il palco con 3 argani: i 3 cavi tengono sospeso il carrello e lo muovono a destra/sinistra e su/giù, come le telecamere volanti degli stadi, mentre il ponte stesso
+scorre avanti e indietro e porta il personaggio dove serve in profondità. I cavi di un ponte restano sempre nella sua fascia, quindi <b>i cavi di personaggi diversi non possono toccarsi</b>.
+Tutti gli ESP32 sono collegati fra loro e al regista via radio <b>ESP-NOW</b> (il sistema di Espressif, senza router). Un <b>Raspberry Pi</b> fa da regista: calcola i movimenti,
+controlla le distanze, fa partire le scene e l'audio. I ragazzi possono anche pilotare un personaggio "dal vivo" con un gamepad: il robot si occupa dei fili.</div>
+
+<div class="ok"><b>Scelte già fatte (12/12/2026):</b> un carrello per ogni personaggio, stampabile in 3D · 4 corsie, quindi fino a 4 personaggi in scena insieme · <b>corsie mobili</b> · telaio in legno ·
+boccascena 100 × 60 cm, palco profondo 45 cm, quinte di 30 cm per lato · tutti gli ESP32 collegati con ESP-NOW.</div></div>
+
+<h2>1. Come è fatto il sistema</h2>
+<figure>
+<svg width="680" height="250" viewBox="0 0 680 250" font-family="DejaVu Sans" font-size="11">
+ <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d1a17"/></marker></defs>
+ <rect x="250" y="8" width="180" height="56" rx="6" fill="#b3261e"/><text x="340" y="30" fill="#fff" text-anchor="middle" font-weight="bold">Raspberry Pi 5 – "Regia"</text>
+ <text x="340" y="46" fill="#fff" text-anchor="middle" font-size="9.5">scene, cinematica, anti-collisione</text><text x="340" y="58" fill="#fff" text-anchor="middle" font-size="9.5">audio, pagina web, gamepad</text>
+ <rect x="18" y="14" width="150" height="44" rx="6" fill="#efe3d3" stroke="#6b3d14"/><text x="93" y="33" text-anchor="middle">Tablet / gamepad</text><text x="93" y="48" text-anchor="middle" font-size="9.5">Wi-Fi / Bluetooth</text>
+ <line x1="168" y1="36" x2="248" y2="36" stroke="#1d1a17" marker-end="url(#ar)"/>
+ <rect x="512" y="14" width="150" height="44" rx="6" fill="#efe3d3" stroke="#6b3d14"/><text x="587" y="33" text-anchor="middle">Casse audio</text><text x="587" y="48" text-anchor="middle" font-size="9.5">voci e musiche</text>
+ <line x1="430" y1="36" x2="510" y2="36" stroke="#1d1a17" marker-end="url(#ar)"/>
+ <g font-size="10">
+ <line x1="290" y1="64" x2="90" y2="112" stroke="#1d1a17" marker-end="url(#ar)"/><line x1="320" y1="64" x2="260" y2="112" stroke="#1d1a17" marker-end="url(#ar)"/>
+ <line x1="360" y1="64" x2="430" y2="112" stroke="#1d1a17" marker-end="url(#ar)"/><line x1="390" y1="64" x2="590" y2="112" stroke="#1d1a17" marker-end="url(#ar)"/>
+ <text x="452" y="84" font-size="9.5" fill="#1f6f8b">radio ESP-NOW (Espressif)</text><text x="452" y="96" font-size="9" fill="#6b625a">ponte: ESP32-C6 sulla USB del Pi</text></g>
+ <g id="m">
+ </g>
+ <g font-size="9.5">
+  <rect x="20" y="114" width="140" height="52" rx="6" fill="#1f6f8b"/><text x="90" y="132" fill="#fff" text-anchor="middle" font-weight="bold">Ponte corsia 1</text><text x="90" y="146" fill="#fff" text-anchor="middle">ESP32-C6 + 4 TMC2209</text><text x="90" y="159" fill="#fff" text-anchor="middle">3 argani + motore ponte</text>
+  <rect x="190" y="114" width="140" height="52" rx="6" fill="#1f6f8b"/><text x="260" y="132" fill="#fff" text-anchor="middle" font-weight="bold">Ponte corsia 2</text><text x="260" y="146" fill="#fff" text-anchor="middle">ESP32-C6 + 4 TMC2209</text><text x="260" y="159" fill="#fff" text-anchor="middle">3 argani + motore ponte</text>
+  <rect x="360" y="114" width="140" height="52" rx="6" fill="#1f6f8b"/><text x="430" y="132" fill="#fff" text-anchor="middle" font-weight="bold">Ponte corsia 3</text><text x="430" y="146" fill="#fff" text-anchor="middle">ESP32-C6 + 4 TMC2209</text><text x="430" y="159" fill="#fff" text-anchor="middle">3 argani + motore ponte</text>
+  <rect x="530" y="114" width="140" height="52" rx="6" fill="#1f6f8b"/><text x="600" y="132" fill="#fff" text-anchor="middle" font-weight="bold">Ponte corsia 4</text><text x="600" y="146" fill="#fff" text-anchor="middle">ESP32-C6 + 4 TMC2209</text><text x="600" y="159" fill="#fff" text-anchor="middle">3 argani + motore ponte</text>
+ </g>
+ <g stroke="#1f6f8b" stroke-dasharray="4,3"><line x1="90" y1="166" x2="90" y2="196"/><line x1="260" y1="166" x2="260" y2="196"/><line x1="430" y1="166" x2="430" y2="196"/><line x1="600" y1="166" x2="600" y2="196"/></g>
+ <text x="96" y="186" font-size="9" fill="#1f6f8b">3 cavi (il carrello riceve la radio direttamente)</text>
+ <g font-size="9.5">
+  <rect x="20" y="198" width="140" height="44" rx="6" fill="#d9a066"/><text x="90" y="216" text-anchor="middle" font-weight="bold">In corsia 1</text><text x="90" y="231" text-anchor="middle">uno degli 8 carrelli</text>
+  <rect x="190" y="198" width="140" height="44" rx="6" fill="#d9a066"/><text x="260" y="216" text-anchor="middle" font-weight="bold">In corsia 2</text><text x="260" y="231" text-anchor="middle">uno degli 8 carrelli</text>
+  <rect x="360" y="198" width="140" height="44" rx="6" fill="#d9a066"/><text x="430" y="216" text-anchor="middle" font-weight="bold">In corsia 3</text><text x="430" y="231" text-anchor="middle">uno degli 8 carrelli</text>
+  <rect x="530" y="198" width="140" height="44" rx="6" fill="#d9a066"/><text x="600" y="216" text-anchor="middle" font-weight="bold">In corsia 4</text><text x="600" y="231" text-anchor="middle">uno degli 8 carrelli</text>
+ </g>
+</svg>
+<figcaption>Fig. 1 – Schema a blocchi. Tutti gli ESP32 (moduli corsia e carrelli) parlano fra loro e con il Pi via radio ESP-NOW, il sistema senza router di Espressif. Ogni corsia è un ponte mobile identico con 3 argani e il motore che lo fa scorrere; gli 8 carrelli si agganciano al ponte quando il loro personaggio entra in scena.</figcaption>
+</figure>
+
+<p>Tre livelli, ognuno con un solo compito:</p>
+<ol>
+<li><b>Regia (Raspberry Pi 5).</b> Legge la scena (un file con i movimenti nel tempo), calcola per ogni istante dove deve stare ogni carrello e
+quanto deve tirare ogni filo, verifica che nessun cavo si avvicini troppo a un altro, e trasmette via radio a tutti gli ESP32 i nuovi punti 50 volte al secondo. Suona anche l'audio, così voci e movimenti restano sincronizzati.</li>
+<li><b>Ponte corsia (ESP32-C6 sul ponte).</b> Muove i 3 argani e il motore che fa scorrere il ponte, con rampe morbide. Se non riceve più comandi radio per mezzo secondo, rallenta e si ferma.</li>
+<li><b>Carrello-bilancino (ESP32-C6 a bordo, uno per personaggio).</b> Muove i servo che tirano i fili della marionetta e manda indietro la tensione delle pile.</li>
+</ol>
+
+<h2>2. Quale ESP32 e perché</h2>
+<p>Michele monta <b>moduli Espressif originali</b> su PCB fatte da lui. La scelta è l'<b>ESP32-C6</b> per tutto il sistema:</p>
+<table>
+<tr><th>Dove</th><th>Modulo</th><th>Perché</th></tr>
+<tr><td>Carrello (8) e ponte radio (1)</td><td><b>ESP32-C6-MINI-1</b> (13,2 × 16,6 mm)</td><td>6 canali PWM LEDC + 6 uscite MCPWM: 7 servo con margine, senza PCA9685. ESP-NOW, USB nativa per programmarlo.</td></tr>
+<tr><td>Ponte corsia (4)</td><td><b>ESP32-C6-WROOM-1</b></td><td>La libreria FastAccelStepper sul C6 genera in hardware i passi di 4 motori: i 3 argani + il motore del ponte.</td></tr>
+</table>
+<p class="small">Scartati: ESP32-C3 (6 PWM e solo 2 motori passo-passo), ESP32-C5 (non ancora supportato dalla libreria motori). Riserva: ESP32-S3-WROOM-1 per il ponte se servissero più di 4 motori. Dettagli e pin nel documento "Specifiche PCB".</p>
+<h3>Collegamento fra tutti: ESP-NOW</h3>
+<p>Tutti gli ESP32 si parlano con <b>ESP-NOW</b>, il protocollo radio diretto di Espressif: non serve un router, la latenza è di pochi millisecondi, i pacchetti arrivano fino a 250 byte e si possono abbinare fino a 20 dispositivi (qui ne servono 1 ponte radio + 4 ponti corsia + 8 carrelli = 13).</p>
+<ul>
+<li>Il Raspberry Pi non parla ESP-NOW da solo: gli si collega via USB un <b>ESP32-C6 "ponte"</b> (lo stesso modello degli altri), che diventa il trasmettitore della regia.</li>
+<li>50 volte al secondo il ponte trasmette <b>un unico pacchetto "per tutti"</b> (broadcast) con tutte le posizioni: posizione del ponte, 3 lunghezze di cavo e 7 servo per ogni corsia, circa 90 byte in tutto. Ogni modulo e ogni carrello prende solo la sua parte. Siccome tutti ricevono lo stesso pacchetto nello stesso istante, <b>argani e fili restano sincronizzati</b> fra loro e fra personaggi diversi.</li>
+<li>Ogni pacchetto ha un numero progressivo e il tempo di regia: se uno va perso, il ricevitore prosegue sul movimento previsto per qualche centesimo di secondo; dopo mezzo secondo di silenzio si ferma in sicurezza.</li>
+<li>Ogni dispositivo risponde a turno con il suo stato (pile, errori, cavo impigliato), così il Pi mostra sul tablet se è tutto a posto.</li>
+<li>Canale radio fisso; il Wi-Fi del Pi per il tablet usa lo stesso canale per non disturbarsi. Sul telaio restano solo i cavi di alimentazione dei motori.</li>
+</ul>
+
+<h2>3. Il carrello-bilancino robot</h2>
+<figure>
+<svg width="660" height="230" viewBox="0 0 660 230" font-family="DejaVu Sans" font-size="10">
+ <text x="160" y="14" text-anchor="middle" font-weight="bold">Vista dall'alto</text>
+ <rect x="30" y="30" width="260" height="120" rx="10" fill="#f1e6d6" stroke="#6b3d14" stroke-width="2"/>
+ <g fill="#3a6ea5"><rect x="45" y="42" width="34" height="18"/><rect x="45" y="68" width="34" height="18"/><rect x="45" y="94" width="34" height="18"/><rect x="45" y="120" width="34" height="18"/>
+ <rect x="241" y="42" width="34" height="18"/><rect x="241" y="68" width="34" height="18"/><rect x="241" y="94" width="34" height="18"/></g>
+ <g fill="#fff" font-size="8" text-anchor="middle"><text x="62" y="54">testa sx</text><text x="62" y="80">mano sx</text><text x="62" y="106">ginocchio sx</text><text x="62" y="132">schiena</text>
+ <text x="258" y="54">testa dx</text><text x="258" y="80">mano dx</text><text x="258" y="106">ginocc. dx</text></g>
+ <rect x="125" y="45" width="70" height="40" fill="#5b8c3a"/><text x="160" y="63" text-anchor="middle" fill="#fff" font-size="9">4 pile AAA</text><text x="160" y="76" text-anchor="middle" fill="#fff" font-size="9">NiMH 4,8 V</text>
+ <rect x="138" y="100" width="44" height="26" fill="#222"/><text x="160" y="117" text-anchor="middle" fill="#fff" font-size="8.5">ESP32-C6</text>
+ <circle cx="30" cy="90" r="6" fill="#b3261e"/><circle cx="290" cy="90" r="6" fill="#b3261e"/><circle cx="160" cy="150" r="6" fill="#b3261e"/>
+ <text x="12" y="78" font-size="9" fill="#b3261e">cavo sx</text><text x="276" y="78" font-size="9" fill="#b3261e">cavo dx</text><text x="168" y="168" font-size="9" fill="#b3261e">terzo cavo (sale al rinvio centrale alto)</text>
+ <text x="160" y="195" text-anchor="middle" font-size="9" fill="#6b625a">circa 16 × 8 cm · peso stimato 200 g + marionetta</text>
+ <text x="490" y="14" text-anchor="middle" font-weight="bold">Un filo: servo + puleggia</text>
+ <rect x="420" y="40" width="70" height="36" fill="#3a6ea5"/><circle cx="470" cy="58" r="26" fill="none" stroke="#d9a066" stroke-width="6"/><circle cx="470" cy="58" r="3" fill="#1d1a17"/>
+ <line x1="496" y1="58" x2="496" y2="200" stroke="#1d1a17" stroke-width="1.5"/>
+ <rect x="486" y="120" width="20" height="8" fill="#6b625a"/><text x="512" y="127" font-size="9">pettine guidafili (occhielli)</text>
+ <text x="502" y="190" font-size="9">al pezzo della marionetta</text>
+ <text x="540" y="50" font-size="9">puleggia stampata Ø 30–50 mm</text><text x="540" y="63" font-size="9">½ giro del servo = 5–8 cm di filo</text>
+</svg>
+<figcaption>Fig. 2 – Il carrello porta 7 servo (uno per filo), le pile e l'ESP32. I 3 cavi di sospensione si agganciano in 3 punti distanti, così il carrello non gira su se stesso.</figcaption>
+</figure>
+<ul>
+<li><b>Servo: MG90S</b> (ingranaggi metallici, 2,0 kg·cm a 4,8 V, 0,11 s/60°, 13 g). Una marionetta pesa meno di 100 g: lo sforzo sul filo è un decimo della forza del servo, quindi lavorano senza scaldare e durano. Gli ingranaggi in metallo non si spanano se qualcuno tira un filo a mano.</li>
+<li><b>Pulegge stampate</b> sull'asse del servo al posto della levetta: il filo si avvolge su una gola, quindi la corsa è dritta e regolabile scegliendo il diametro (testa e ginocchia piccole, mani grandi).</li>
+<li><b>7 fili invece di 6.</b> Il robot può muovere le due mani separatamente e le ginocchia una per volta, quindi il filo unico delle mani e il bilanciere delle ginocchia non servono più. Il camminare lo fa il firmware: mentre il carrello avanza, alza un ginocchio e poi l'altro. La Fata usa 5 servo, il Grillo 3.</li>
+<li><b>Un carrello per personaggio, tutto stampato.</b> Telaio, pulegge, pettine e ganci in PETG sulla X1C, con le misure di ciascuno: 7 servo per Pinocchio, Geppetto, Lucignolo, Gatto, Volpe e Mangiafuoco, 5 per la Fata, 3 per il Grillo (carrello mini). La marionetta resta sempre legata al suo carrello: niente fili da rifare fra le scene. Ogni carrello ha <b>3 ganci a sgancio rapido</b>: in quinta lo si aggancia ai 3 cavi del ponte libero, il Pi riconosce quale personaggio è (dal suo ESP32) e usa la sua taratura.</li>
+<li><b>Fili sempre un po' tesi.</b> Ogni filo ha un "punto di riposo" tarato per personaggio, sotto il quale il servo non scende mai. Un filo lento è quello che fa i nodi intorno a braccia e mani.</li>
+<li><b>Alimentazione a bordo: 4 pile AAA ricaricabili NiMH</b> (4,8 V, ~50 g). Alimentano direttamente servo ed ESP32, senza convertitori, e sono molto più sicure delle LiPo in mezzo ai ragazzi. Durata stimata 30–45 minuti; si cambiano fra un atto e l'altro. In alternativa si può portare corrente lungo i cavi, ma complica gli argani.</li>
+</ul>
+
+<h2>4. Lo spostamento con 3 cavi</h2>
+<p>Ogni carrello è appeso a 3 cavi sottili (treccia di Dyneema/PE da pesca, nera, 0,3 mm: non si allunga e non si vede). Ogni cavo si avvolge su un <b>argano</b>:</p>
+<ul>
+<li><b>Motore NEMA17</b> (passo-passo da stampante 3D) con <b>driver TMC2209</b>: modalità StealthChop praticamente <b>silenziosa</b>, indispensabile in un teatro, e rilevamento dello sforzo (StallGuard) per accorgersi se un cavo si impiglia.</li>
+<li><b>Tamburo stampato Ø 30 mm con gola elicoidale</b>: il cavo si avvolge in un solo strato, quindi ogni giro vale sempre la stessa lunghezza (94 mm). Con 1/16 di passo la risoluzione è di 0,03 mm, molto più del necessario.</li>
+<li>Motori e driver stanno <b>in alto, sul ponte della corsia</b>, i cavi passano su <b>rinvii stampati con cuscinetti</b> (623ZZ) nei punti di attacco. Tutti i pezzi (tamburi, supporti, rinvii, carrello, pulegge) si stampano con la X1C in PETG.</li>
+<li><b>Calcolo delle lunghezze:</b> per portare il carrello nel punto P, ogni cavo deve essere lungo quanto la distanza fra il suo rinvio e il suo punto di attacco sul carrello. Il Pi lo calcola 50 volte al secondo e controlla anche che tutti e 3 i cavi restino in tensione (il peso del carrello è ciò che li tiene tesi).</li>
+<li><b>Azzeramento:</b> all'accensione il carrello si appoggia su una <b>culla di parcheggio</b> in quinta, in una posizione nota; da lì il sistema conosce le lunghezze dei cavi.</li>
+<li><b>Niente dondolio:</b> un carrello appeso è un pendolo (con 40 cm di cavo oscilla circa 0,8 volte al secondo). Il software usa rampe a "S" e un filtro anti-oscillazione (input shaping, lo stesso trucco usato dalle stampanti 3D veloci) tarato su quella frequenza.</li>
+</ul>
+
+<h2>5. Come evitare che i personaggi si annodino</h2>
+<p>È il punto più delicato: con 3–4 personaggi e 9–12 cavi nello stesso spazio, un sistema "a stadio" libero in tutte le direzioni porterebbe prima o poi
+due cavi a toccarsi quando due personaggi si scambiano di posto. La proposta usa <b>cinque difese</b>, dalla più robusta (la geometria) alla più fine (il software).</p>
+
+<h3>Difesa 1 – Geometria a corsie mobili (il cuore della soluzione)</h3>
+<figure>
+<svg width="680" height="270" viewBox="0 0 680 270" font-family="DejaVu Sans" font-size="9.5">
+ <text x="170" y="12" text-anchor="middle" font-weight="bold" font-size="10.5">Vista frontale di una corsia</text>
+ <rect x="20" y="30" width="16" height="220" fill="#c9b49a"/><rect x="304" y="30" width="16" height="220" fill="#c9b49a"/>
+ <rect x="36" y="30" width="268" height="12" fill="#c9b49a"/>
+ <rect x="80" y="110" width="180" height="14" fill="#8e1b1b"/><text x="170" y="120" text-anchor="middle" fill="#fff" font-size="8.5">cielo (nasconde i carrelli)</text>
+ <rect x="80" y="124" width="180" height="116" fill="none" stroke="#6b3d14" stroke-dasharray="5,3"/><text x="170" y="236" text-anchor="middle" fill="#6b625a">boccascena</text>
+ <rect x="36" y="240" width="268" height="8" fill="#6b3d14"/>
+ <circle cx="40" cy="50" r="4" fill="#b3261e"/><circle cx="300" cy="50" r="4" fill="#b3261e"/>
+ <line x1="40" y1="50" x2="200" y2="100" stroke="#b3261e" stroke-width="1.4"/><line x1="300" y1="50" x2="200" y2="100" stroke="#b3261e" stroke-width="1.4"/>
+ <line x1="200" y1="100" x2="170" y2="36" stroke="#1f6f8b" stroke-width="1.4"/><circle cx="170" cy="36" r="4" fill="#1f6f8b"/><text x="118" y="56" fill="#1f6f8b">terzo cavo</text>
+ <rect x="188" y="96" width="24" height="8" fill="#d9a066" stroke="#6b3d14"/>
+ <g stroke="#555" stroke-width="0.7"><line x1="192" y1="104" x2="194" y2="178"/><line x1="208" y1="104" x2="206" y2="178"/><line x1="200" y1="104" x2="200" y2="190"/></g>
+ <circle cx="200" cy="180" r="7" fill="#e8b98a"/><rect x="194" y="187" width="12" height="22" fill="#c8102e"/><rect x="195" y="209" width="4" height="28" fill="#2e6fb5"/><rect x="201" y="209" width="4" height="28" fill="#2e6fb5"/>
+ <text x="44" y="68" fill="#b3261e">rinvio sx</text><text x="252" y="68" fill="#b3261e">rinvio dx</text>
+ <text x="40" y="262" fill="#6b625a">quinta sx (parcheggio)</text><text x="230" y="262" fill="#6b625a">quinta dx</text>
+
+ <text x="530" y="12" text-anchor="middle" font-weight="bold" font-size="10.5">Vista di fianco (4 corsie)</text>
+ <line x1="380" y1="248" x2="680" y2="248" stroke="#6b3d14" stroke-width="3"/><text x="385" y="262" fill="#6b625a">pubblico ←</text><text x="610" y="262" fill="#6b625a">fondo →</text>
+ <line x1="410" y1="34" x2="672" y2="34" stroke="#c9b49a" stroke-width="6"/><text x="412" y="28" fill="#6b3d14">cremagliera laterale (i ponti ci scorrono sopra)</text>
+ <rect x="427" y="40" width="36" height="208" fill="#1f6f8b" opacity="0.07"/>
+ <rect x="426" y="34" width="34" height="6" fill="#6b3d14"/><line x1="455" y1="40" x2="455" y2="95" stroke="#6b3d14" stroke-width="1.5"/><line x1="430" y1="40" x2="430" y2="95" stroke="#6b3d14" stroke-width="1.5"/><circle cx="430" cy="95" r="4" fill="#b3261e"/><circle cx="455" cy="40" r="4" fill="#1f6f8b"/><text x="442" y="31" text-anchor="middle" font-size="9">↔</text>
+ <line x1="440" y1="150" x2="430" y2="95" stroke="#b3261e" stroke-width="1" stroke-dasharray="3,2"/>
+ <line x1="440" y1="150" x2="455" y2="40" stroke="#1f6f8b" stroke-width="1.3"/>
+ <rect x="434" y="148" width="12" height="7" fill="#d9a066" stroke="#6b3d14"/>
+ <line x1="440" y1="155" x2="440" y2="215" stroke="#555" stroke-width="0.7"/><rect x="436" y="215" width="8" height="32" fill="#c8102e"/>
+ <text x="440" y="170" text-anchor="middle" font-weight="bold" font-size="9.5" dx="9">1</text>
+ <rect x="487" y="40" width="36" height="208" fill="#1f6f8b" opacity="0.07"/>
+ <rect x="486" y="34" width="34" height="6" fill="#6b3d14"/><line x1="515" y1="40" x2="515" y2="95" stroke="#6b3d14" stroke-width="1.5"/><line x1="490" y1="40" x2="490" y2="95" stroke="#6b3d14" stroke-width="1.5"/><circle cx="490" cy="95" r="4" fill="#b3261e"/><circle cx="515" cy="40" r="4" fill="#1f6f8b"/><text x="502" y="31" text-anchor="middle" font-size="9">↔</text>
+ <line x1="500" y1="150" x2="490" y2="95" stroke="#b3261e" stroke-width="1" stroke-dasharray="3,2"/>
+ <line x1="500" y1="150" x2="515" y2="40" stroke="#1f6f8b" stroke-width="1.3"/>
+ <rect x="494" y="148" width="12" height="7" fill="#d9a066" stroke="#6b3d14"/>
+ <line x1="500" y1="155" x2="500" y2="215" stroke="#555" stroke-width="0.7"/><rect x="496" y="215" width="8" height="32" fill="#c8102e"/>
+ <text x="500" y="170" text-anchor="middle" font-weight="bold" font-size="9.5" dx="9">2</text>
+ <rect x="547" y="40" width="36" height="208" fill="#1f6f8b" opacity="0.07"/>
+ <rect x="546" y="34" width="34" height="6" fill="#6b3d14"/><line x1="575" y1="40" x2="575" y2="95" stroke="#6b3d14" stroke-width="1.5"/><line x1="550" y1="40" x2="550" y2="95" stroke="#6b3d14" stroke-width="1.5"/><circle cx="550" cy="95" r="4" fill="#b3261e"/><circle cx="575" cy="40" r="4" fill="#1f6f8b"/><text x="562" y="31" text-anchor="middle" font-size="9">↔</text>
+ <line x1="560" y1="150" x2="550" y2="95" stroke="#b3261e" stroke-width="1" stroke-dasharray="3,2"/>
+ <line x1="560" y1="150" x2="575" y2="40" stroke="#1f6f8b" stroke-width="1.3"/>
+ <rect x="554" y="148" width="12" height="7" fill="#d9a066" stroke="#6b3d14"/>
+ <line x1="560" y1="155" x2="560" y2="215" stroke="#555" stroke-width="0.7"/><rect x="556" y="215" width="8" height="32" fill="#c8102e"/>
+ <text x="560" y="170" text-anchor="middle" font-weight="bold" font-size="9.5" dx="9">3</text>
+ <rect x="607" y="40" width="36" height="208" fill="#1f6f8b" opacity="0.07"/>
+ <rect x="606" y="34" width="34" height="6" fill="#6b3d14"/><line x1="635" y1="40" x2="635" y2="95" stroke="#6b3d14" stroke-width="1.5"/><line x1="610" y1="40" x2="610" y2="95" stroke="#6b3d14" stroke-width="1.5"/><circle cx="610" cy="95" r="4" fill="#b3261e"/><circle cx="635" cy="40" r="4" fill="#1f6f8b"/><text x="622" y="31" text-anchor="middle" font-size="9">↔</text>
+ <line x1="620" y1="150" x2="610" y2="95" stroke="#b3261e" stroke-width="1" stroke-dasharray="3,2"/>
+ <line x1="620" y1="150" x2="635" y2="40" stroke="#1f6f8b" stroke-width="1.3"/>
+ <rect x="614" y="148" width="12" height="7" fill="#d9a066" stroke="#6b3d14"/>
+ <line x1="620" y1="155" x2="620" y2="215" stroke="#555" stroke-width="0.7"/><rect x="616" y="215" width="8" height="32" fill="#c8102e"/>
+ <text x="620" y="170" text-anchor="middle" font-weight="bold" font-size="9.5" dx="9">4</text>
+ <text x="430" y="112" fill="#b3261e" font-size="8.5">rinvii laterali</text>
+</svg>
+<figcaption>Fig. 3 – A sinistra: i due cavi portanti (rossi) stanno nel piano verticale della corsia, il terzo (blu) sale al centro. A destra: i 4 ponti corsia (fasce ombreggiate) scorrono avanti e indietro sulle cremagliere laterali; il rinvio alto del terzo cavo è spostato di 5 cm verso il fondo, quindi tutti e tre i cavi di una corsia restano dentro la sua fascia.</figcaption>
+</figure>
+<ul>
+<li>Ogni personaggio in scena è appeso a un <b>ponte corsia</b>: un listello di legno largo quanto tutto il teatrino (160 cm), sopra il palco. Alle estremità, in quinta, ha i rinvii dei <b>due cavi portanti</b>, che lavorano nel piano verticale del ponte e muovono il carrello <b>a destra/sinistra e su/giù</b> (camminare, saltare, sedersi, volare per la Fata). Su un montante al centro, 20 cm più in alto e 5 cm più indietro, c'è il rinvio del <b>terzo cavo</b>: i tre rinvii formano un triangolo stretto, il sistema delle telecamere da stadio "schiacciato" dentro la corsia. Il carrello appeso dentro il triangolo è stabile e non dondola avanti e indietro.</li>
+<li><b>Il ponte si muove.</b> Ai due lati del teatrino corrono due <b>cremagliere stampate</b> (in spezzoni da 20 cm avvitati su listelli). Ogni ponte ha a bordo un motore NEMA17 che fa girare un tondino d'acciaio Ø 8 mm da un lato all'altro, con un pignone stampato a ogni estremità: i due lati avanzano insieme e il ponte non si storce. Le cremagliere sono comuni a tutti e 4 i ponti, quindi non servono cinghie separate. Il ponte poggia su rotelle con cuscinetti 608. Così ogni personaggio può andare dal bordo del palco al fondale.</li>
+<li>Siccome <b>tutti e tre i cavi di una corsia restano sempre dentro la fascia del suo ponte</b> e i ponti non possono sovrapporsi (sono oggetti solidi sulle stesse cremagliere), <b>due cavi di corsie diverse non possono toccarsi</b>, qualunque cosa facciano i personaggi: è una garanzia meccanica, non dipende dal software. I cavi stanno tutti sopra i carrelli e i fili delle marionette tutti sotto.</li>
+<li>L'unica regola: <b>chi è davanti resta davanti</b> durante la scena. Due personaggi possono però avvicinarsi fino a circa 10 cm in profondità (la distanza minima fra due ponti) e passarsi accanto a destra/sinistra. Per invertire l'ordine basta che uno esca in quinta.</li>
+</ul>
+
+<h3>Difesa 2 – Regole di regia</h3>
+<ul>
+<li><b>Un solo carrello per ponte.</b> Due "V" di cavi nello stesso piano si incrocerebbero sempre.</li>
+<li>Gli 8 carrelli aspettano in quinta su una <b>rastrelliera</b>; quando un personaggio deve entrare, lo si aggancia a un ponte libero. Il Pi indica sul tablet quale ponte usare per ogni scena.</li>
+<li>Il software di regia non permette mai a due ponti di avvicinarsi sotto la distanza minima.</li>
+</ul>
+
+<h3>Difesa 3 – Controllo anti-collisione nel software</h3>
+<ul>
+<li>Il Pi tiene un modello 3D di tutto: cavi come segmenti, carrelli come scatole, marionette come cilindri (ingombro con braccia aperte).</li>
+<li>Prima di eseguire una scena la <b>simula tutta</b> e segnala dove due elementi si avvicinano sotto i 3 cm, indicando secondo e personaggio. Durante lo spettacolo ripete il controllo a ogni passo: se una distanza scende sotto il limite, i carrelli coinvolti rallentano e si fermano.</li>
+<li>Limiti di velocità e accelerazione per personaggio, e controllo che i cavi restino in tensione (un cavo lento è un cavo che fa il cappio).</li>
+</ul>
+
+<h3>Difesa 4 – Meccanica anti-nodo sulla marionetta</h3>
+<ul>
+<li><b>Pettine guidafili</b> sotto il carrello: occhielli che tengono i 7 fili sempre alla stessa distanza fra loro.</li>
+<li>Il carrello è appeso in 3 punti distanti, quindi <b>non può ruotare</b>: è la rotazione del bilancino che attorciglia i fili di una marionetta su se stessi.</li>
+<li>Servo con "punto di riposo" tarato: i fili non restano mai lenti (vedi sezione 3).</li>
+</ul>
+
+<h3>Difesa 5 – Sicurezza</h3>
+<ul>
+<li><b>Pulsante di emergenza</b> a fungo che toglie corrente ai motori; i TMC2209 tengono la corrente bassa, quindi un argano non ha la forza di fare male a una mano.</li>
+<li>Se un cavo si impiglia o un ponte trova un ostacolo, il TMC2209 lo sente (StallGuard) e il ponte si ferma. Finecorsa davanti e dietro per ogni ponte.</li>
+<li>Se la radio con un carrello si interrompe, il carrello tiene i fili fermi e il ponte lo riporta piano in quinta.</li>
+</ul>
+
+<h2>6. Software</h2>
+<table>
+<tr><th>Dove</th><th>Cosa gira</th></tr>
+<tr><td>Raspberry Pi 5</td><td>Programma Python "regia": lettura delle scene (file di testo con fotogrammi chiave: posizione del carrello e dei fili nel tempo), cinematica dei cavi, simulazione e controllo collisioni, audio sincronizzato, <b>pagina web</b> per tablet (scegli scena, avvia, pausa, stop), <b>gamepad</b> per pilotare dal vivo, <b>registrazione</b> dei gesti fatti col gamepad per riutilizzarli nelle scene.</td></tr>
+<tr><td>Ponte corsia</td><td>Firmware Arduino/ESP-IDF: ricezione ESP-NOW, libreria FastAccelStepper (passi generati in hardware, 4 motori fluidi), configurazione TMC2209 via UART, arresto se manca la radio.</td></tr>
+<tr><td>Ponte ESP-NOW</td><td>Firmware: riceve dal Pi via USB, trasmette il pacchetto broadcast 50 volte al secondo, raccoglie e inoltra al Pi lo stato di tutti.</td></tr>
+<tr><td>Carrello</td><td>Firmware: riceve 7 posizioni a 50 Hz, le interpola a 200 Hz per movimenti morbidi, applica i limiti tarati del personaggio montato, misura le pile.</td></tr>
+</table>
+<p>Esempio di scena, leggibile anche da chi non programma:</p>
+<p><code>t=0.0 pinocchio corsia=2 x=-20 (in quinta)</code><br>
+<code>t=1.0 pinocchio cammina fino a x=40 in 3 s</code><br>
+<code>t=4.0 pinocchio testa=sì-sì mano_dx=saluta audio="buongiorno.mp3"</code></p>
+
+<h2>7. Alimentazione</h2>
+<ul>
+<li><b>Argani:</b> alimentatore chiuso 24 V (circa 6 A per 4 ponti con 16 motori). La corrente arriva a ogni ponte con un cavo flessibile dentro una catena portacavi stampata. 24 V invece di 12 V rendono i TMC2209 più silenziosi e fluidi.</li>
+<li><b>Raspberry Pi:</b> il suo alimentatore ufficiale USB-C da 27 W.</li>
+<li><b>Carrelli:</b> 4 pile AAA NiMH ciascuno (8 carrelli). Siccome in scena ce ne sono al massimo 4, quelli in rastrelliera possono stare in carica.</li>
+<li>Il pulsante di emergenza interrompe il 24 V; Pi e carrelli restano accesi così si riparte senza rifare l'azzeramento.</li>
+</ul>
+
+<h2>8. Componenti principali e prezzi verificati</h2>
+<p class="small">Prezzi controllati sul web il 12/12/2026, in dollari come indicati dal venditore (IVA esclusa dove indicato). Le voci "stima" non sono state verificate.</p>
+<table>
+<tr><th>Componente</th><th>Q.tà (4 corsie)</th><th>Prezzo unitario</th><th>Fonte / note</th></tr>
+<tr><td>Raspberry Pi 5 – 2 GB (basta e avanza)</td><td class="n">1</td><td class="n">$77,50</td><td>Prezzi saliti più volte nel 2026 per la crisi delle RAM (4 GB ora $110) – Engadget, 5/12/2026</td></tr>
+<tr><td>Moduli ESP32-C6-MINI-1 (9) e ESP32-C6-WROOM-1 (4), più scorte, su PCB di Michele</td><td class="n">15</td><td class="n">stima ~€4</td><td>prezzo non verificato; PCB e componenti esclusi</td></tr>
+<tr><td>Servo MG90S (6×7 + Fata 5 + Grillo 3 + 4 scorte)</td><td class="n">54</td><td class="n">$2,30 (10+)</td><td>Waveshare</td></tr>
+<tr><td>Motore NEMA17 17HS16-2004S1 (4 ponti × 3 argani + 1 motore ponte)</td><td class="n">16</td><td class="n">$8,31 (10+)</td><td>StepperOnline, disponibile anche dal magazzino in Germania</td></tr>
+<tr><td>Driver TMC2209 V1.3 BigTreeTech</td><td class="n">16</td><td class="n">$6,31 + IVA</td><td>3DJake, disponibile</td></tr>
+<tr><td>Pile AAA NiMH (8 carrelli × 4 + 4 di scorta)</td><td class="n">36</td><td class="n">stima ~€3</td><td>non verificato</td></tr>
+<tr><td>Meccanica ponti mobili: 4 tondini Ø 8 × 160 cm, 16 cuscinetti 608, finecorsa, catene portacavi (stampate)</td><td class="n">–</td><td class="n">stima ~€60</td><td>non verificato</td></tr>
+<tr><td>Alimentatore 24 V 6 A, pulsante emergenza, cuscinetti 623ZZ, filo PE 0,3 mm, caricabatterie, cavi</td><td class="n">–</td><td class="n">stima ~€100</td><td>non verificato</td></tr>
+</table>
+<p>Ordine di grandezza per il sistema completo (8 carrelli, 4 ponti mobili): <b>circa €850–900</b>, legno e filamento esclusi (i prezzi in dollari sono contati circa alla pari in euro).
+Rispetto alla prima versione costano in più i 4 carrelli aggiuntivi (~€130) e le corsie mobili (~€130 fra motori, driver e meccanica: più dei 70 € che avevo stimato a voce, perché servono anche tondini, cuscinetti e catene portacavi).
+Si può partire con <b>un solo ponte + il carrello di Pinocchio (circa €230 compreso il Raspberry Pi)</b> per provare tutto prima di comprare il resto.</p></p>
+
+<h2>9. Misure di riferimento</h2>
+<table>
+<tr><th>Elemento</th><th>Misura</th></tr>
+<tr><td>Boccascena</td><td>100 × 60 cm</td></tr>
+<tr><td>Profondità del palco</td><td>45 cm (4 ponti, distanza minima fra due ponti ~10 cm)</td></tr>
+<tr><td>Quinte</td><td>30 cm per lato, larghezza totale ~160 cm (lunghezza dei ponti)</td></tr>
+<tr><td>Altezza dei carrelli</td><td>~65 cm sopra il palco, nascosti dal cielo (fili delle marionette ~45–50 cm)</td></tr>
+<tr><td>Rinvii laterali / centrali</td><td>~45 cm / ~65 cm sopra i carrelli</td></tr>
+<tr><td>Altezza struttura</td><td>~1,3 m sopra il piano del palco, in listelli di legno con staffe d'angolo stampate</td></tr>
+</table>
+
+<h2>10. Piano di realizzazione (da approvare)</h2>
+<p>Ogni fase finisce con una prova e con la tua approvazione prima di passare alla successiva.</p>
+<table>
+<tr><th>Fase</th><th>Cosa preparo io</th><th>Cosa si prova</th></tr>
+<tr><td><b>1. Carrello di Pinocchio</b></td><td>File 3MF del carrello (telaio, pulegge, pettine, ganci rapidi, porta-pile), firmware del carrello, ponte radio ESP-NOW.</td><td>Pinocchio appeso a mano: tutti i fili mossi dal Pi via radio, camminata sul posto, taratura dei "punti di riposo".</td></tr>
+<tr><td><b>2. Un ponte corsia</b></td><td>File 3MF di argani (tamburo, supporto motore), rinvii, montante centrale, pignoni, cremagliere, rotelle, staffe per il legno; disegno quotato del telaio di legno; firmware del ponte.</td><td>Pinocchio che cammina, salta e va avanti e indietro in profondità; taratura anti-dondolio.</td></tr>
+<tr><td><b>3. Regia</b></td><td>Programma del Raspberry Pi: scene, simulazione e controllo collisioni, pagina web per tablet, gamepad, audio.</td><td>Una scena breve con musica, avviata dal tablet. La simulazione si può provare al computer anche prima di avere l'hardware.</td></tr>
+<tr><td><b>4. Tutti i personaggi</b></td><td>Carrelli degli altri 7 personaggi (Fata 5 servo, Grillo mini da 3), altri 3 ponti, rastrelliera.</td><td>Scena con 4 personaggi insieme che si incrociano destra/sinistra e cambiano profondità.</td></tr>
+</table>
+<p>Tutti i file andranno nella repository GitHub del progetto, come i modelli delle marionette.</p>
+</body></html>

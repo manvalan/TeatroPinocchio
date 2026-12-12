@@ -99,3 +99,6 @@ pip install manifold3d trimesh networkx lxml matplotlib scipy
 ```
 
 Le quote principali (gioco, fori, perni) sono in testa a `sorgenti/parts.py` e `sorgenti/personaggi/snodi.py`. Vedi i file `LEGGIMI.txt` nelle cartelle dei sorgenti. Nota: gli script contengono ancora i percorsi di uscita assoluti dell'ambiente in cui sono stati creati (`/mnt/project-files/…`, `/home/claude/…`); vanno adattati prima di lanciarli altrove.
+
+## Marionette robotiche
+Il progetto per animare le marionette con servo, cavi ed ESP32 è nella cartella [`robotica/`](robotica/README.md).
