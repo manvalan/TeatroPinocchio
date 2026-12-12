@@ -77,5 +77,14 @@
     "3": 200,
     "4": 300
   },
-  "y_assoluta_max": 530
+  "y_assoluta_max": 530,
+  "altezza_binari_sul_palco": 1300,
+  "lunghezza_fili": 600,
+  "offset_palco_mm": 38,
+  "nota_palco": "offset_palco_mm: distanza fra il bordo del palco e il centro del ponte 1 quando y=0 (finecorsa), meno il piano dei cavi. Da misurare. altezza_binari_sul_palco e lunghezza_fili servono per sapere a che quota il personaggio tocca terra.",
+  "x_3cavi": [
+    250,
+    1350
+  ],
+  "fascia_passaggio": 100
 }

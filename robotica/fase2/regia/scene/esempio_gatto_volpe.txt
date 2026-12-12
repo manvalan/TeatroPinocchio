@@ -1,0 +1,27 @@
+# Scena di esempio: Pinocchio incontra il Gatto e la Volpe
+# x = cm dal centro (sinistra negativo), y = cm dal bordo del palco, z = cm dei piedi da terra
+# Ogni personaggio ha la sua corsia: la corsia 1 è la più vicina al pubblico.
+
+personaggio pinocchio corsia=1 x=-65 y=8 z=0
+personaggio gatto     corsia=2 x=65 y=22 z=0
+personaggio volpe     corsia=3 x=65 y=36 z=0
+
+0.0   pinocchio entra da sinistra x=-25 in 4 s
+0.5   audio pinocchio_canta.mp3
+4.0   pinocchio gesto saluta
+4.5   gatto     entra da destra x=25 in 3 s
+5.0   volpe     entra da destra x=10 in 3.5 s
+8.5   volpe     gesto inchino
+8.5   gatto     gesto si volte=2
+9.0   audio volpe_buongiorno.mp3
+10.5  pinocchio salta alto=12
+11.5  pinocchio gesto no volte=2
+12.0  pinocchio fili mano_dx=0.4 testa_sx=0.2     (si gratta la testa)
+14.0  pinocchio riposo
+14.0  volpe     va x=-5 y=32 in 2 s camminando
+14.5  gatto     va x=10 y=20 in 2 s camminando
+16.5  pinocchio va x=-35 y=8 in 2 s saltellando
+19.0  pinocchio esce a sinistra in 3 s
+19.5  gatto     esce a destra in 3 s
+20.0  volpe     esce a destra in 3.5 s
+24    fine

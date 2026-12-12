@@ -10,6 +10,7 @@ collegati via **ESP-NOW** e un **Raspberry Pi** fa da regia.
 - `Specifiche_PCB_marionette_robotiche.pdf` – scheda carrello (ESP32-C6-MINI-1) e scheda ponte (ESP32-C6-WROOM-1)
 - `Disegno_massima_carrello_ponte.pdf` – vista d'insieme, ponte, carrello
 - `Guida_fase1_carrello_Pinocchio.pdf` – stampa, montaggio, firmware e taratura della fase 1
+- `Guida_fase3_regia.pdf` – copione delle scene, prova a secco, anteprima, regia dal tablet
 - `Guida_fase2_ponte_corsia.pdf` – telaio di legno quotato (viste e distinta di taglio), ponte corsia, firmware e messa in servizio
 
 ## Fase 1 – carrello di Pinocchio (`fase1/`)
@@ -31,7 +32,16 @@ collegati via **ESP-NOW** e un **Raspberry Pi** fa da regia.
 | `firmware/ponte_corsia` | ESP32-C6-WROOM-1: 4 TMC2209 (UART), FastAccelStepper, homing, emergenza |
 | `regia/` | `cinematica.py` (3 cavi + modo quinta), `teatro.json` (misure), `prova_ponte.py` |
 
-`firmware/` e `regia/` in `fase2` sono la versione più recente (comprendono anche carrello e ponte radio).
+## Fase 3 – regia (`fase3/`)
+| File | Contenuto |
+|---|---|
+| `regia/regia.py` | programma di regia sul Pi: scene a 50 Hz, audio, pausa, stop e ritorno in culla, pagina web per il tablet (porta 8080) |
+| `regia/copione.py`, `regia/motore.py` | lettura del copione (cm visti dal pubblico) e prova a secco (limiti, velocità, distanza fra ponti) |
+| `regia/anteprima.py` | GIF animata di una scena senza hardware |
+| `regia/scene/` | scena di esempio; gli audio vanno in `scene/audio/` |
+| `regia/tarature/` | una taratura per ognuno degli 8 personaggi |
+
+`firmware/` e `regia/` in `fase3` sono la versione più recente.
 
 Rigenerare i modelli: `pip install manifold3d trimesh matplotlib` poi, da `fase1/sorgenti`, `python3 export.py` (scrive in `out/`).
 

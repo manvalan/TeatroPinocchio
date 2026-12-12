@@ -45,10 +45,20 @@ class Corsia:
         return True, 'ok'
 
     def intervallo_dy(self, x, z, passo=1.0):
-        """Profondita' raggiungibili (dy min, dy max) con tutti i cavi tesi, oppure None."""
+        """Profondita' raggiungibili (dy min, dy max) con tutti i cavi tesi, oppure None.
+        Calcolo vettoriale su tutte le dy insieme (veloce: serve 50 volte al secondo per ogni corsia)."""
         tmin = self.t['tensione_minima_frazione'] * self.peso
-        ok = [dy for dy in np.arange(-90, 10, passo) if min(self.tensioni(x, dy, z)) >= tmin]
-        return (min(ok), max(ok)) if ok else None
+        dys = np.arange(-90, 10, passo)
+        C = np.stack([np.full_like(dys, x), dys, np.full_like(dys, z)], axis=1)          # (n, 3)
+        V = np.stack([a[None, :] - (C + p[None, :]) for a, p in zip(self.uscite, self.agganci)], axis=2)   # (n, 3, 3) colonne = cavi
+        V = V / np.linalg.norm(V, axis=1, keepdims=True)
+        b = np.broadcast_to(np.array([0.0, 0.0, self.peso]), (len(dys), 3))[..., None]
+        try:
+            Tn = np.linalg.solve(V, b)[..., 0]
+        except np.linalg.LinAlgError:
+            return None
+        ok = dys[np.all(Tn >= tmin, axis=1)]
+        return (float(ok.min()), float(ok.max())) if len(ok) else None
 
     def dy_consigliato(self, x, z, frazione=0.5):
         """Profondita' dentro l'intervallo raggiungibile: 0 = piu' avanti possibile, 1 = piu' indietro."""
@@ -61,15 +71,19 @@ class Corsia:
         In scena (3 cavi tesi) la profondita' e' scelta dentro l'intervallo raggiungibile con
         'frazione_dy' (0 = davanti, 1 = indietro). Nelle quinte, dove il cavo centrale non puo'
         restare teso, il carrello pende dai 2 cavi portanti (dy = piano dei cavi) e il cavo
-        centrale viene lasciato appena lento. Restituisce (lunghezze, modo, dy)."""
-        r = self.intervallo_dy(x, z)
-        if r is not None:
-            dy = r[1] + (r[0] - r[1]) * frazione_dy
-            return self.lunghezze(x, dy, z), '3 cavi', dy
-        dy = self.uscite[0][1] - self.agganci[0][1]
+        centrale viene lasciato appena lento. Fra le due zone (fascia 'x_3cavi' +- 'fascia_passaggio')
+        si passa con gradualita', senza scatti dei cavi. Restituisce (lunghezze, modo, dy)."""
+        dy_q = self.uscite[0][1] - self.agganci[0][1]
+        a, b = self.t.get('x_3cavi', [250, 1350]); f = self.t.get('fascia_passaggio', 100)
+        w = min(1.0, max(0.0, min((x - (a - f)) / f, ((b + f) - x) / f)))
+        w = 0.5 - 0.5 * math.cos(math.pi * w)
+        r = self.intervallo_dy(x, z) if w > 0 else None
+        dy3 = r[1] + (r[0] - r[1]) * frazione_dy if r is not None else dy_q
+        dy = dy_q + (dy3 - dy_q) * w
         L = self.lunghezze(x, dy, z)
-        L[2] += allentamento
-        return L, '2 cavi (quinta)', dy
+        L[2] += allentamento * (1 - w)
+        modo = '3 cavi' if w >= 1 and r is not None else ('2 cavi (quinta)' if w <= 0 else 'passaggio')
+        return L, modo, float(dy)
 
     def culla(self):
         c = self.t['culla']; return c['x'], c['dy'], c['z']
