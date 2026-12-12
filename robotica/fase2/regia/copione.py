@@ -6,7 +6,8 @@ Unità del copione, pensate per chi guarda il teatrino dal pubblico:
   z = cm dei piedi sopra il palco (0 = piedi a terra, 20 = salto)
 
 Esempio di righe:
-  personaggio pinocchio corsia=1 taratura=tarature/pinocchio.json
+  personaggio pinocchio          (usa il suo ponte, da teatro.json)
+  personaggio fata corsia=3      (in questa scena va sul ponte 3)
   0.0  pinocchio  va x=-20 y=10 z=0 in 3 s camminando
   3.0  pinocchio  gesto saluta
   3.0  pinocchio  gesto no volte=2
@@ -47,8 +48,12 @@ class Personaggio:
         self.inizio = None     # posizione iniziale (x, y, z) in cm; None = culla
 
 class Copione:
-    def __init__(self, testo, nome='scena', cartella='.'):
+    def __init__(self, testo, nome='scena', cartella='.', teatro=None):
         self.nome, self.cartella = nome, cartella
+        if teatro is None:
+            teatro = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'teatro.json')
+        with open(teatro, encoding='utf-8') as f:
+            self.ponte_di = {n: int(c) for c, nomi in json.load(f).get('personaggi_per_ponte', {}).items() for n in nomi}
         self.personaggi, self.audio, self.fine = {}, [], None
         for n, r in enumerate(testo.splitlines(), 1):
             r = r.split('#', 1)[0]
@@ -57,9 +62,14 @@ class Copione:
                 self._riga(n, r.split())
         if not self.personaggi:
             raise ErroreCopione('nessun personaggio dichiarato')
-        corsie = [p.corsia for p in self.personaggi.values()]
-        if len(set(corsie)) != len(corsie):
-            raise ErroreCopione('due personaggi sulla stessa corsia: ogni corsia ne porta uno per scena')
+        per_corsia = {}
+        for p in self.personaggi.values():
+            per_corsia.setdefault(p.corsia, []).append(p.nome)
+        for c, nomi in per_corsia.items():
+            if len(nomi) > 1:
+                liberi = [str(k) for k in range(1, 5) if k not in per_corsia]
+                raise ErroreCopione('%s sono tutti e due sul ponte %d, ma in scena ne va uno per ponte. Sposta %s su un ponte libero scrivendo corsia=%s nella riga "personaggio".'
+                                    % (' e '.join(nomi), c, nomi[-1], '/'.join(liberi) if liberi else '?'))
         for p in self.personaggi.values():
             p.mosse.sort(key=lambda m: m[0]); p.gesti.sort(key=lambda g: g[0]); p.pose.sort(key=lambda q: q[0])
             for a, b in zip(p.mosse, p.mosse[1:]):
@@ -71,17 +81,20 @@ class Copione:
             self.fine = ultimo + 1.0
 
     @classmethod
-    def da_file(cls, percorso):
+    def da_file(cls, percorso, teatro=None):
         with open(percorso, encoding='utf-8') as f:
-            return cls(f.read(), os.path.splitext(os.path.basename(percorso))[0], os.path.dirname(os.path.abspath(percorso)))
+            return cls(f.read(), os.path.splitext(os.path.basename(percorso))[0], os.path.dirname(os.path.abspath(percorso)), teatro)
 
     def _riga(self, n, w):
         if w[0].lower() == 'personaggio':
             kv, resto = _kv(w[2:])
             nome = w[1].lower()
-            if 'corsia' not in kv:
-                raise ErroreCopione('riga %d: manca corsia=1..4 per %s' % (n, nome))
-            c = int(kv['corsia'])
+            if 'corsia' in kv:
+                c = int(kv['corsia'])
+            elif nome in self.ponte_di:
+                c = self.ponte_di[nome]          # il suo ponte (teatro.json, personaggi_per_ponte)
+            else:
+                raise ErroreCopione('riga %d: %s non ha un ponte assegnato: scrivi corsia=1..4' % (n, nome))
             if not 1 <= c <= 4:
                 raise ErroreCopione('riga %d: la corsia va da 1 a 4' % n)
             self.personaggi[nome] = Personaggio(nome, c, kv.get('taratura', 'tarature/%s.json' % nome), n)

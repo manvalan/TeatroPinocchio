@@ -38,7 +38,7 @@ python3 regia.py --simula     # per provare senza hardware</pre>
 <tr><td><b>z</b></td><td>altezza dei piedi sul palco: 0 = piedi a terra, 15 = a mezz'aria.</td></tr></table>
 <p>All'inizio si dichiarano i personaggi, poi ogni riga comincia con il <b>tempo in secondi</b>. L'ordine delle righe non conta: conta il tempo. Dopo <code>#</code> e fra parentesi si scrivono commenti.</p>
 <table><tr><th>Riga</th><th>Cosa fa</th></tr>
-<tr><td><code>personaggio pinocchio corsia=1 x=-65 y=8</code></td><td>Pinocchio è appeso al ponte 1 e la scena comincia con lui in quinta sinistra. Senza x/y/z parte dalla culla.</td></tr>
+<tr><td><code>personaggio pinocchio x=-65 y=8</code></td><td>Pinocchio è in scena (sul suo ponte, il 1) e comincia in quinta sinistra. Senza x/y/z parte dalla sua culla.</td></tr>
 <tr><td><code>0.0 pinocchio entra da sinistra x=-25 in 4 s</code></td><td>Entra camminando fino a x = −25.</td></tr>
 <tr><td><code>3.0 gatto va x=10 y=20 in 2 s camminando</code></td><td>Si sposta. Al posto di <i>camminando</i>: <i>saltellando</i>, oppure niente (scivola, come un volo).</td></tr>
 <tr><td><code>4.0 pinocchio gesto saluta</code></td><td>Un gesto: <i>saluta, si, no, inchino, cammina_sul_posto, riposo</i>. Con <code>volte=2</code> si ripete.</td></tr>
@@ -60,7 +60,7 @@ python3 regia.py --simula     # per provare senza hardware</pre>
 
 <h2 class="pb">5. Recitare dal tablet</h2>
 <div class="row"><div style="flex:1">
-<ol><li><b>Preparazione</b>, una volta all'accensione: per ogni ponte <i>accendi</i>, poi <i>homing</i> in ordine 1, 2, 3, 4 (il ponte 1 va sulla battuta, ogni altro si ferma contro quello davanti). Con il carrello giusto appeso nella culla e i cavi tesi: <i>azzera</i>. La riga del ponte mostra “motori homing azzerato”.</li>
+<ol><li><b>Preparazione</b>, una volta all'accensione: per ogni ponte <i>accendi</i>, poi <i>homing</i> in ordine 1, 2, 3, 4 (il ponte 1 va sulla battuta, ogni altro si ferma contro quello davanti). Con il carrello giusto appeso nella sua culla e i cavi tesi: <i>azzera &lt;nome&gt;</i>. La riga del ponte mostra “motori homing azzerato”.</li>
 <li>Scegli la scena e premi <b>Prova a secco</b>: se ci sono problemi compaiono in rosso.</li>
 <li><b>Avvia</b>: prima i personaggi vanno piano dalla culla al loro posto di partenza (“preparazione”), poi la scena comincia e parte l'audio.</li>
 <li><b>Pausa</b> ferma tutto, anche l'audio, e lo riprende dallo stesso punto.</li>
@@ -68,9 +68,19 @@ python3 regia.py --simula     # per provare senza hardware</pre>
 </div><img src="img/pagina_regia.png" style="width:62mm;border:1px solid #ddd"></div>
 <div class="warn"><b>Sicurezza.</b> Il pulsante di emergenza vero (quello che toglie i 24 V) resta il primo comando: usarlo senza esitare. Il programma mette in pausa da solo se un ponte segnala emergenza o inceppamento o non risponde per 1 secondo. Una scena non parte se un ponte non ha fatto homing e azzeramento, o se nella corsia c'è ancora fuori un altro personaggio. <i>Spegni tutti i motori</i> toglie la forza ai motori: i carrelli possono scendere da soli fino al palco (meglio riportarli prima in culla), e dopo bisogna rifare homing e azzeramento.</div>
 
-<h2>6. Cambiare personaggio su una corsia</h2>
-<ol><li><i>Stop e torna in culla</i>; con il carrello nella culla si sganciano i 3 cavi (ganci a chiave) e si aggancia l'altro carrello.</li>
-<li>Nel copione della scena dopo si scrive il nuovo personaggio su quella corsia. Il programma usa da solo la sua taratura (altezza, servo) dal file <code>tarature/&lt;nome&gt;.json</code>.</li></ol>
+<h2>6. Due personaggi per ponte</h2>
+<p>Ogni ponte ha due personaggi fissi che si alternano: il primo parcheggia nella culla di sinistra, il secondo in quella di destra. Le coppie sono scelte in modo che, nel racconto, i due personaggi dello stesso ponte non siano mai in scena insieme.</p>
+<table><tr><th>Ponte</th><th>Culla sinistra</th><th>Culla destra</th><th>Perché vanno bene insieme</th></tr>
+<tr><td>1 (davanti)</td><td>Pinocchio</td><td>Mangiafuoco</td><td>Pinocchio è in quasi tutte le scene, quindi chiunque stia con lui prima o poi lo incontra. Mangiafuoco compare in un solo episodio: in quella scena va su un ponte libero (vedi sotto).</td></tr>
+<tr><td>2</td><td>Geppetto</td><td>Fata Turchina</td><td>Non si incontrano mai.</td></tr>
+<tr><td>3</td><td>Gatto</td><td>Lucignolo</td><td>Non si incontrano mai.</td></tr>
+<tr><td>4 (dietro)</td><td>Volpe</td><td>Grillo Parlante</td><td>Non si incontrano mai.</td></tr></table>
+<p>Ho controllato le scene in cui stanno in tanti: Gatto e Volpe insieme (ponti 3 e 4); la Fata alla finestra con gli assassini (ponti 1, 2, 3, 4); i dottori dalla Fata con il Grillo (2 e 4); la casetta del Grillo con Geppetto alla fine (1, 2, 4). Nessuna di queste scene mette due personaggi sullo stesso ponte.</p>
+<p>Nel copione basta scrivere <code>personaggio volpe</code>: il ponte lo prende da <code>teatro.json</code>. Per spostare un personaggio su un altro ponte solo in una scena si scrive <code>personaggio mangiafuoco corsia=2</code>. Se due personaggi dello stesso ponte finiscono nella stessa scena, la prova a secco lo segnala e suggerisce un ponte libero.</p>
+<h3 style="font-size:10.5pt;margin:3mm 0 1mm;color:#7a3b12">Cambio di personaggio fra una scena e l'altra</h3>
+<ol><li><i>Stop e torna in culla</i>: ogni personaggio torna nella sua culla (sinistra o destra).</li>
+<li>Con il carrello nella culla si sganciano i 3 cavi (ganci a chiave) e si agganciano a quello dell'altra culla.</li>
+<li>Sul tablet si preme <i>azzera &lt;nome&gt;</i> sulla riga del ponte. La regia sa così chi è appeso e da quale culla parte, e non avvia una scena se sul ponte è appeso il personaggio sbagliato.</li></ol>
 
 <h2>7. Cosa non ho potuto verificare</h2>
 <ul><li>Tutto è stato provato <b>solo in simulazione</b>: prova a secco, anteprima, pagina web, avvio, pausa, stop e ritorno in culla. Con l'hardware vero vanno controllati i tempi della radio e gli stati dei ponti.</li>

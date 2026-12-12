@@ -12,7 +12,7 @@ table{border-collapse:collapse;width:100%}td{padding:6px;border-bottom:1px solid
 <button onclick="cmd('verifica')">Prova a secco</button><button onclick="cmd('avvia')">▶ Avvia</button>
 <button class="grigio" onclick="cmd('pausa')">⏸ Pausa / riprendi</button><button class="grigio" onclick="cmd('stop')">⏹ Stop e torna in culla</button>
 <ul id="prob" class="prob"></ul></div>
-<div class="card"><b>Ponti</b> (prima di tutto: accendi, homing in ordine 1-2-3-4, poi con il carrello nella culla "azzera")
+<div class="card"><b>Ponti</b> (prima di tutto: accendi, homing in ordine 1-2-3-4, poi con il carrello giusto nella sua culla "azzera &lt;nome&gt;". Culla sinistra = primo personaggio, destra = secondo)
 <table id="ponti"></table></div>
 <div class="card"><b>Carrelli accesi</b><div id="carrelli">–</div></div>
 <button class="rosso" onclick="if(confirm('Spegnere tutti i motori?'))cmd('spegni')">SPEGNI TUTTI I MOTORI</button>
@@ -25,9 +25,9 @@ function mostra(d){document.getElementById('stato').textContent=d.stato+(d.scena
  document.querySelector('#barra div').style.width=(d.fine?100*d.t/d.fine:0)+'%';
  const sel=document.getElementById('scena');if(sel.options.length!=d.scene.length){scelta=sel.value;sel.innerHTML=d.scene.map(s=>`<option>${s}</option>`).join('');if(scelta)sel.value=scelta;}
  document.getElementById('prob').innerHTML=d.problemi.map(p=>`<li>${p}</li>`).join('');
- document.getElementById('ponti').innerHTML=d.ponti.map(p=>`<tr><td>Ponte ${p.corsia}</td><td>${p.testo}</td><td>
+ document.getElementById('ponti').innerHTML=d.ponti.map(p=>`<tr><td>Ponte ${p.corsia}<br><small>${p.agganciato?'appeso: '+p.agganciato:'nessuno appeso'}</small></td><td>${p.testo}</td><td>
  <button onclick="cmd('ponte','&corsia=${p.corsia}&azione=accendi')">accendi</button><button onclick="cmd('ponte','&corsia=${p.corsia}&azione=homing')">homing</button>
- <button onclick="cmd('ponte','&corsia=${p.corsia}&azione=azzera')">azzera</button><button class="grigio" onclick="cmd('ponte','&corsia=${p.corsia}&azione=spegni')">spegni</button></td></tr>`).join('');
+ ${p.personaggi.map(n=>`<button onclick="cmd('ponte','&corsia=${p.corsia}&azione=azzera&nome=${n}')">azzera ${n}</button>`).join('')}<button class="grigio" onclick="cmd('ponte','&corsia=${p.corsia}&azione=spegni')">spegni</button></td></tr>`).join('');
  document.getElementById('carrelli').textContent=d.carrelli.length?d.carrelli.map(c=>`carrello ${c.id}: pile ${(c.pile/1000).toFixed(2)} V`).join(' · '):'nessuno';}
 async function giro(){try{mostra(await (await fetch('/stato')).json())}catch(e){document.getElementById('msg').textContent='regia non raggiungibile'}}
 setInterval(giro,500);giro();

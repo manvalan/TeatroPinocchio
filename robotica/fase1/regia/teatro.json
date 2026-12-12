@@ -77,5 +77,45 @@
     "3": 200,
     "4": 300
   },
-  "y_assoluta_max": 530
+  "y_assoluta_max": 530,
+  "altezza_binari_sul_palco": 1300,
+  "lunghezza_fili": 600,
+  "offset_palco_mm": 38,
+  "nota_palco": "offset_palco_mm: distanza fra il bordo del palco e il centro del ponte 1 quando y=0 (finecorsa), meno il piano dei cavi. Da misurare. altezza_binari_sul_palco e lunghezza_fili servono per sapere a che quota il personaggio tocca terra.",
+  "x_3cavi": [
+    250,
+    1350
+  ],
+  "fascia_passaggio": 100,
+  "personaggi_per_ponte": {
+    "1": [
+      "pinocchio",
+      "mangiafuoco"
+    ],
+    "2": [
+      "geppetto",
+      "fata"
+    ],
+    "3": [
+      "gatto",
+      "lucignolo"
+    ],
+    "4": [
+      "volpe",
+      "grillo"
+    ]
+  },
+  "culle": {
+    "sinistra": {
+      "x": 160,
+      "dy": -30,
+      "z": -520
+    },
+    "destra": {
+      "x": 1440,
+      "dy": -30,
+      "z": -520
+    }
+  },
+  "nota_personaggi": "Ogni ponte ha 2 personaggi che nel racconto non sono mai in scena insieme: il primo parcheggia nella culla di sinistra, il secondo in quella di destra. Unica eccezione: Mangiafuoco e Pinocchio (scena del teatro dei burattini): li Mangiafuoco va su un ponte libero (corsia=2, 3 o 4 nel copione)."
 }

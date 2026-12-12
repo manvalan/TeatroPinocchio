@@ -85,8 +85,19 @@ class Corsia:
         modo = '3 cavi' if w >= 1 and r is not None else ('2 cavi (quinta)' if w <= 0 else 'passaggio')
         return L, modo, float(dy)
 
-    def culla(self):
-        c = self.t['culla']; return c['x'], c['dy'], c['z']
+    def lato_culla(self, nome=None):
+        """'sinistra' per il primo personaggio del ponte, 'destra' per il secondo."""
+        for c, nomi in self.t.get('personaggi_per_ponte', {}).items():
+            if nome in nomi: return 'sinistra' if nomi.index(nome) == 0 else 'destra'
+        return 'sinistra'
+
+    def culla(self, nome=None):
+        """Posizione (x, dy, z) della culla in cui parcheggia il personaggio 'nome'."""
+        if 'culle' in self.t:
+            c = self.t['culle'][self.lato_culla(nome)]
+        else:
+            c = self.t['culla']
+        return c['x'], c['dy'], c['z']
 
 def y_assolute(y_ponti, teatro='teatro.json'):
     """y di ogni ponte (dal proprio homing) -> distanza dalla battuta davanti."""

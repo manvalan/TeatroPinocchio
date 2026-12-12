@@ -20,10 +20,11 @@ args = ap.parse_args()
 cor = Corsia(args.teatro); T = cor.t
 ID = T['ponti'][args.ponte]['id']
 tar = json.load(open(args.taratura)); IDC = tar['id_carrello']
+import os; NOME = os.path.splitext(os.path.basename(args.taratura))[0]
 radio = PonteRadio(args.porta, simula=args.simula)
 VMAX = T['velocita_max_mm_s']
 
-cx, cdy, cz = cor.culla()
+cx, cdy, cz = cor.culla(NOME)
 stato = dict(x=cx, z=cz, yp=0.0, azzerato=False, demo=None, t0=0)
 root = tk.Tk(); root.title('Prova ponte %s (id %d) – carrello %s' % (args.ponte, ID, tar['personaggio']))
 vx = tk.DoubleVar(value=cx); vz = tk.DoubleVar(value=cz); vf = tk.DoubleVar(value=0.5); vy = tk.DoubleVar(value=0)
@@ -71,7 +72,7 @@ def ciclo():
     root.after(20, ciclo)
 
 def azzera():
-    x, dy, z = cor.culla()
+    x, dy, z = cor.culla(NOME)
     L, modo, dy = cor.comando(x, z)
     L[2] -= 20.0                     # in culla il cavo centrale e' stato teso a mano: lunghezza geometrica
     radio.azzera_ponte(ID, L[0], L[1], L[2], stato['yp'])

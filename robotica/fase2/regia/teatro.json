@@ -86,5 +86,36 @@
     250,
     1350
   ],
-  "fascia_passaggio": 100
+  "fascia_passaggio": 100,
+  "personaggi_per_ponte": {
+    "1": [
+      "pinocchio",
+      "mangiafuoco"
+    ],
+    "2": [
+      "geppetto",
+      "fata"
+    ],
+    "3": [
+      "gatto",
+      "lucignolo"
+    ],
+    "4": [
+      "volpe",
+      "grillo"
+    ]
+  },
+  "culle": {
+    "sinistra": {
+      "x": 160,
+      "dy": -30,
+      "z": -520
+    },
+    "destra": {
+      "x": 1440,
+      "dy": -30,
+      "z": -520
+    }
+  },
+  "nota_personaggi": "Ogni ponte ha 2 personaggi che nel racconto non sono mai in scena insieme: il primo parcheggia nella culla di sinistra, il secondo in quella di destra. Unica eccezione: Mangiafuoco e Pinocchio (scena del teatro dei burattini): li Mangiafuoco va su un ponte libero (corsia=2, 3 o 4 nel copione)."
 }

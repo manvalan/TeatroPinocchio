@@ -21,7 +21,7 @@ class Attore:
         self.zero = T['zero_ponti_mm'][str(p.corsia)]
         h = self.tar.get('altezza_mm', 180)
         self.z_piedi = -(T['altezza_binari_sul_palco'] - T['lunghezza_fili']) + h
-        cx, cdy, cz = sp.cor.culla()
+        cx, cdy, cz = sp.cor.culla(p.nome)
         self.culla_cm = ((cx - 800) / 10.0, None, (cz - self.z_piedi) / 10.0)   # carrello appoggiato nella culla
 
     def posizione(self, t):

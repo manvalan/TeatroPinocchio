@@ -44,6 +44,7 @@ class Regia:
         self.stato = 'fermo'; self.messaggio = 'pronto'; self.problemi = []
         self.sp = None; self.t = 0.0; self.audio_fatti = set(); self.scena = None; self.dopo = None
         self.pos = {}                  # corsia -> (x cm, y cm, quota del carrello mm, nome)
+        self.agganciato = {}           # corsia -> personaggio appeso ai cavi (si dichiara con "azzera")
         self.lock = threading.RLock()
         threading.Thread(target=self._ciclo, daemon=True).start()
 
@@ -116,6 +117,9 @@ class Regia:
                 self.messaggio = 'prima ferma la scena in corso'; return
             manca = self._ponti_pronti(sp)
             for a in sp.attori.values():
+                ag = self.agganciato.get(a.p.corsia)
+                if not self.simula and ag != a.p.nome:
+                    manca.append('ponte %d: aggancia %s%s, mettilo nella culla e premi "azzera %s"' % (a.p.corsia, a.p.nome, ' (ora c\'è %s)' % ag if ag else '', a.p.nome))
                 if a.p.corsia in self.pos and self.pos[a.p.corsia][3] != a.p.nome:
                     manca.append('corsia %d: %s è ancora fuori dalla culla (premi Stop e cambia carrello)' % (a.p.corsia, self.pos[a.p.corsia][3]))
             if manca:
@@ -138,24 +142,24 @@ class Regia:
             else: self.stato = 'fermo'
 
     # ---------- preparazione dei ponti ----------
-    def ponte_cmd(self, corsia, cmd):
+    def ponte_cmd(self, corsia, cmd, nome=None):
         idp = self.T['ponti'][str(corsia)]['id']
         if cmd == 'accendi': self.radio.abilita_ponte(idp, True)
         elif cmd == 'spegni': self.radio.abilita_ponte(idp, False)
         elif cmd == 'homing': self.radio.homing_ponte(idp)
         elif cmd == 'azzera':
             from cinematica import Corsia
-            cor = Corsia(self.teatro); x, dy, z = cor.culla(); L, modo, dy = cor.comando(x, z)
+            cor = Corsia(self.teatro); x, dy, z = cor.culla(nome); L, modo, dy = cor.comando(x, z)
             L[2] -= 20.0                   # in culla il cavo centrale è stato teso a mano
             self.radio.azzera_ponte(idp, L[0], L[1], L[2], 5.0)
-            self.pos.pop(corsia, None)
-        self.messaggio = 'ponte %s: %s' % (corsia, cmd)
+            self.pos.pop(int(corsia), None); self.agganciato[int(corsia)] = nome
+        self.messaggio = 'ponte %s: %s %s' % (corsia, cmd, nome or '')
 
     def spegni_tutto(self):
         with self.lock:
             self.audio.stop(); self.stato = 'fermo'
             for c in self.T['ponti']: self.radio.abilita_ponte(self.T['ponti'][c]['id'], False)
-            self.messaggio = 'MOTORI SPENTI: rifare homing e azzeramento'; self.pos.clear()
+            self.messaggio = 'MOTORI SPENTI: rifare homing e azzeramento'; self.pos.clear(); self.agganciato.clear()
 
     # ---------- ciclo a 50 Hz ----------
     def _ciclo(self):
@@ -203,7 +207,7 @@ class Regia:
                  fine=round(self.sp.c.fine, 1) if self.sp else 0, problemi=self.problemi, scene=self.scene(), ponti=[], carrelli=[])
         for c, v in sorted(self.T['ponti'].items()):
             st = self.radio.stato.get(v['id']); f = st['flag'] if st and time.time() - st['t'] < 2 else None
-            r['ponti'].append(dict(corsia=c, flag=f, testo='non risponde' if f is None else
+            r['ponti'].append(dict(corsia=c, flag=f, personaggi=self.T.get('personaggi_per_ponte', {}).get(c, []), agganciato=self.agganciato.get(int(c)), testo='non risponde' if f is None else
                                    ' '.join(n for b, n in ((F_ABIL, 'motori'), (F_HOM, 'homing'), (F_AZZ, 'azzerato'), (F_EMERG, 'EMERGENZA'), (F_INC, 'INCEPPATO')) if f & b) or '-'))
         for i, st in sorted(self.radio.stato.items()):
             if i < 65 and time.time() - st['t'] < 3: r['carrelli'].append(dict(id=i, pile=st['pile_mv'], rssi=st['rssi']))
@@ -229,7 +233,7 @@ def server(regia, porta):
             elif cmd == 'pausa': regia.pausa()
             elif cmd == 'stop': regia.stop()
             elif cmd == 'spegni': regia.spegni_tutto()
-            elif cmd == 'ponte': regia.ponte_cmd(q['corsia'], q['azione'])
+            elif cmd == 'ponte': regia.ponte_cmd(q['corsia'], q['azione'], q.get('nome'))
             self._json(regia.riassunto())
     s = ThreadingHTTPServer(('0.0.0.0', porta), H)
     threading.Thread(target=s.serve_forever, daemon=True).start(); return s
