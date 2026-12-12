@@ -1,0 +1,81 @@
+{
+  "nota": "Misure in mm. x lungo il ponte (0 = asse del binario sinistro), y profondita' (0 = ponte sul finecorsa davanti, cresce verso il fondo), z in alto (0 = faccia superiore dei binari). Punti di uscita dei cavi riferiti al ponte; punti di aggancio riferiti al centro del carrello (base delle pareti).",
+  "interasse_binari": 1600,
+  "corsa_ponte": 420,
+  "distanza_minima_ponti": 100,
+  "uscita_cavo_sx": [
+    82,
+    -30,
+    108
+  ],
+  "uscita_cavo_dx": [
+    1518,
+    -30,
+    108
+  ],
+  "uscita_cavo_centrale": [
+    800,
+    -80,
+    249
+  ],
+  "aggancio_sx": [
+    -90,
+    0,
+    41
+  ],
+  "aggancio_dx": [
+    90,
+    0,
+    41
+  ],
+  "aggancio_centrale": [
+    0,
+    -12,
+    63
+  ],
+  "baricentro": [
+    0,
+    0,
+    20
+  ],
+  "peso_carrello_g": 350,
+  "culla": {
+    "x": 160,
+    "dy": -30,
+    "z": -520
+  },
+  "limiti": {
+    "x": [
+      120,
+      1480
+    ],
+    "z": [
+      -700,
+      -300
+    ]
+  },
+  "velocita_max_mm_s": 300,
+  "tensione_minima_frazione": 0.05,
+  "ponti": {
+    "1": {
+      "id": 65
+    },
+    "2": {
+      "id": 66
+    },
+    "3": {
+      "id": 67
+    },
+    "4": {
+      "id": 68
+    }
+  },
+  "nota_ponti": "y del ponte: ognuno conta dal SUO homing (finecorsa davanti). Si fa l'homing in ordine 1,2,3,4: il ponte 1 contro la battuta davanti, ogni altro contro il ponte che lo precede, gia' fermo. zero_ponti_mm = dove si trova lo zero di ogni ponte misurato dalla battuta davanti (da controllare col metro). y_assoluta_max = ultimo punto utile prima della battuta dietro.",
+  "zero_ponti_mm": {
+    "1": 0,
+    "2": 100,
+    "3": 200,
+    "4": 300
+  },
+  "y_assoluta_max": 530
+}

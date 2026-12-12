@@ -10,6 +10,7 @@ collegati via **ESP-NOW** e un **Raspberry Pi** fa da regia.
 - `Specifiche_PCB_marionette_robotiche.pdf` – scheda carrello (ESP32-C6-MINI-1) e scheda ponte (ESP32-C6-WROOM-1)
 - `Disegno_massima_carrello_ponte.pdf` – vista d'insieme, ponte, carrello
 - `Guida_fase1_carrello_Pinocchio.pdf` – stampa, montaggio, firmware e taratura della fase 1
+- `Guida_fase2_ponte_corsia.pdf` – telaio di legno quotato (viste e distinta di taglio), ponte corsia, firmware e messa in servizio
 
 ## Fase 1 – carrello di Pinocchio (`fase1/`)
 | Cartella | Contenuto |
@@ -20,6 +21,17 @@ collegati via **ESP-NOW** e un **Raspberry Pi** fa da regia.
 | `firmware/carrello` | ESP32-C6: 8 servo (6 LEDC + 2 MCPWM), ESP-NOW, pile, console USB |
 | `firmware/ponte_radio` | ESP32-C6 sulla USB del Pi: righe di testo ↔ pacchetto broadcast a 50 Hz |
 | `regia/` | `prova_carrello.py`: cursori, gesti e taratura (Python + tkinter + pyserial) |
+
+## Fase 2 – ponte corsia e telaio (`fase2/`)
+| Cartella | Contenuto |
+|---|---|
+| `3mf/` | 13a testate (con supporti), 13b argani e supporti, 13c cremagliere e supporto scheda |
+| `stl/` | pezzi singoli; `_xN` = quantità per un ponte |
+| `sorgenti/` | `ponte.py` parametrico, `assieme_ponte.py`, `export_ponte.py`, `guida/` (disegni del telaio e PDF) |
+| `firmware/ponte_corsia` | ESP32-C6-WROOM-1: 4 TMC2209 (UART), FastAccelStepper, homing, emergenza |
+| `regia/` | `cinematica.py` (3 cavi + modo quinta), `teatro.json` (misure), `prova_ponte.py` |
+
+`firmware/` e `regia/` in `fase2` sono la versione più recente (comprendono anche carrello e ponte radio).
 
 Rigenerare i modelli: `pip install manifold3d trimesh matplotlib` poi, da `fase1/sorgenti`, `python3 export.py` (scrive in `out/`).
 

@@ -44,3 +44,16 @@ class PonteRadio:
 
     def riposo(self, id_carrello):
         self._scrivi('R %d' % id_carrello)
+
+    # ---------- ponte corsia (fase 2): valori in millimetri ----------
+    def ponte(self, id_ponte, l_sx, l_dx, l_c, y_ponte):
+        self._scrivi('L %d %d %d %d %d' % (id_ponte, round(l_sx * 100), round(l_dx * 100), round(l_c * 100), round(y_ponte * 100)))
+
+    def azzera_ponte(self, id_ponte, l_sx, l_dx, l_c, y_ponte):
+        self._scrivi('Z %d %d %d %d %d' % (id_ponte, round(l_sx * 100), round(l_dx * 100), round(l_c * 100), round(y_ponte * 100)))
+
+    def homing_ponte(self, id_ponte):
+        self._scrivi('H %d' % id_ponte)
+
+    def abilita_ponte(self, id_ponte, acceso=True):
+        self._scrivi('E %d %d' % (id_ponte, 1 if acceso else 0))

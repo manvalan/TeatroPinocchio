@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Fase 2 – Ponte corsia e telaio</title>
+<style>@page{size:A4;margin:13mm}body{font-family:"DejaVu Sans",Arial;font-size:9.5pt;color:#1d1a17;line-height:1.42;margin:0}
+h1{color:#b3261e;font-size:19pt;margin:0}h2{color:#1f6f8b;font-size:12.5pt;border-bottom:2px solid #d9a066;padding-bottom:1mm;margin:5mm 0 2mm;page-break-after:avoid}
+h3{font-size:10.5pt;margin:3mm 0 1mm;color:#7a3b12;page-break-after:avoid}
+.sub{color:#6b625a;margin-bottom:3mm}.box{background:#f6efe6;border-left:4px solid #b3261e;padding:2.5mm 4mm;margin:3mm 0}
+.warn{background:#fdf1ee;border-left:4px solid #b3261e;padding:2mm 4mm;margin:2mm 0}
+table{border-collapse:collapse;width:100%;font-size:8.7pt;margin:1.5mm 0;page-break-inside:avoid}th,td{border:1px solid #cdbfae;padding:1mm 1.8mm;text-align:left;vertical-align:top}th{background:#efe3d3}
+ol,ul{margin:1mm 0 2mm 4mm;padding-left:4mm}li{margin-bottom:.8mm}code{background:#f3eee8;font-size:8.5pt;padding:0 1mm}
+.imgs{display:flex;gap:3mm}.imgs img{width:49%;border:1px solid #ddd}.small{font-size:8.2pt;color:#6b625a}
+.fig{text-align:center;margin:2mm 0;page-break-inside:avoid}.fig .small{margin-top:1mm}.pb{page-break-before:always}
+.row{display:flex;gap:4mm;align-items:flex-start}</style></head><body>
+<h1>Fase 2 – Il ponte corsia e il telaio di legno</h1>
+<div class="sub">Stampa e montaggio di un ponte mobile con i suoi 3 argani, telaio quotato, firmware e prove · 12 dicembre 2026</div>
+<div class="box"><b>Obiettivo della fase 2:</b> costruire il telaio di legno e <b>un</b> ponte completo (il ponte 1, quello davanti). Alla fine Pinocchio, appeso al carrello della fase 1, si sposta a destra/sinistra, su/giù e avanti/indietro comandato dal Raspberry Pi, e cammina in scena muovendo gambe e braccia. Gli altri 3 ponti sono copie identiche e si fanno quando il primo funziona.</div>
+<div class="imgs"><img src="img/testata_assieme.png"><img src="img/testata_retro.png"></div>
+<p class="small">Testata sinistra montata: binario con cremagliera, ruote 608, pignone sul tondino Ø8, motore coassiale col giunto, listello del ponte, rinvio del cavo sinistro.</p>
+
+<h2>1. File</h2>
+<table><tr><th>File</th><th>Contenuto</th></tr>
+<tr><td><code>3mf/13a_ponte_testate_PETG.3mf</code></td><td>Le due testate di un ponte (sinistra col motore, destra). <b>Servono i supporti.</b> Una stampa per ponte.</td></tr>
+<tr><td><code>3mf/13b_ponte_argani_e_supporti_PETG.3mf</code></td><td>3 torrette degli argani, 3 tamburi, 2 pignoni, 3 pulegge di rinvio, 2 supporti del tondino, culla, 2 battute, montante del rinvio centrale. Una stampa per ponte.</td></tr>
+<tr><td><code>3mf/13c_cremagliere_e_scheda_PETG.3mf</code></td><td>Le 6 cremagliere da 200 mm (bastano per tutto il teatrino) e un supporto della scheda.</td></tr>
+<tr><td><code>stl/</code></td><td>Tutti i pezzi uno per uno (il numero dopo <code>_x</code> è la quantità per un ponte).</td></tr>
+<tr><td><code>sorgenti/</code></td><td><code>ponte.py</code> parametrico (quote di motore, cuscinetti, binario e gioco in testa al file), assieme, esportazione, questa guida.</td></tr>
+<tr><td><code>firmware/ponte_corsia</code></td><td>Firmware del ponte (ESP32-C6-WROOM-1). Aggiornati anche <code>ponte_radio</code> e <code>protocollo.h</code> (uguale in tutte le cartelle).</td></tr>
+<tr><td><code>regia/</code></td><td><code>cinematica.py</code> (lunghezze e tensioni dei 3 cavi), <code>teatro.json</code> (tutte le misure), <code>prova_ponte.py</code> (programma di prova con cursori e “passeggiata”).</td></tr></table>
+
+<h2 class="pb">2. Il telaio di legno</h2>
+<p>Quattro montanti, due longheroni in alto che portano i binari, due traversi, una base e il pannello della boccascena davanti. Misure in mm. Il piano del palco è la faccia superiore della base; tutte le altezze partono da lì.</p>
+<div class="fig">{{FRONTALE}}<div class="small">Vista dal pubblico. Il pannello è disegnato trasparente; il ponte è tratteggiato in blu.</div></div>
+<div class="fig pb">{{LATERALE}}<div class="small">Vista dal lato sinistro (pubblico a sinistra). I quattro ponti sono disegnati vicini; in realtà si muovono ognuno nella sua fascia.</div></div>
+<div class="fig">{{PIANTA}}<div class="small">Vista dall'alto con un ponte. Le cremagliere stanno sulla metà interna di ogni binario, le ruote sulla metà esterna.</div></div>
+
+<h3 class="pb">Distinta di taglio</h3>
+<table><tr><th>Pezzo</th><th>Sezione</th><th>Lunghezza</th><th>Q.tà</th><th>Note</th></tr>
+<tr><td>Montanti</td><td>45×45 abete piallato</td><td>1235</td><td>4</td><td>tagli a 90° precisi: tutti uguali</td></tr>
+<tr><td>Longheroni</td><td>45×45</td><td>760</td><td>2</td><td>appoggiati sopra i montanti, a filo dentro e fuori</td></tr>
+<tr><td>Traversi alti</td><td>45×45</td><td>1555</td><td>2</td><td>fra i longheroni, davanti e dietro, a filo superiore</td></tr>
+<tr><td>Binari</td><td>40×20 (di piatto)</td><td>760</td><td>2</td><td>centrati sul longherone: l'asse è a 0 e a 1600</td></tr>
+<tr><td>Croce posteriore</td><td>40×20</td><td>circa 2000 (tagliare in opera)</td><td>2</td><td>a X sul retro, fra base e traverso dietro</td></tr>
+<tr><td>Ponti (listelli)</td><td>40×20</td><td>1541</td><td>4</td><td>uno per ponte (fase 2: uno solo)</td></tr>
+<tr><td>Base</td><td>multistrato 18 mm</td><td>1650 × 780</td><td>1</td><td>è anche il piano del palco</td></tr>
+<tr><td>Boccascena</td><td>multistrato 9 mm</td><td>1650 × 1400</td><td>1</td><td>apertura 1000 × 600 centrata, a filo della base</td></tr>
+<tr><td>Fianchi</td><td>compensato 4 mm</td><td>760 × 1235</td><td>2</td><td>avvitati ai montanti: irrigidiscono e chiudono le quinte</td></tr>
+<tr><td>Fondale</td><td>compensato 4 mm</td><td>1555 × 650</td><td>1</td><td>a 495 dal davanti dei montanti (palco 450)</td></tr>
+<tr><td>Mensola catene</td><td>multistrato 12 mm</td><td>130 × 760</td><td>1</td><td>fuori dal montante destro, 20 sotto i binari</td></tr>
+<tr><td>Mensola elettronica</td><td>multistrato 12 mm</td><td>circa 400 × 180</td><td>1</td><td>sul retro, ad altezza comoda (Pi, alimentatore 24 V, emergenza)</td></tr>
+<tr><td>Tondino del ponte</td><td>acciaio Ø8 rettificato</td><td>circa 1665 (misurare in opera)</td><td>1 per ponte</td><td>sporge 50 a sinistra dentro il giunto del motore</td></tr></table>
+
+<h3>Montaggio del telaio</h3>
+<ol><li>Fissa i 4 montanti sulla base con squadrette metalliche (2 per montante) e viti da legno 4×30. Le facce interne dei montanti sinistri e destri distano <b>1555</b>.</li>
+<li>Avvita i longheroni sopra i montanti (2 viti 5×80 dall'alto per montante, con preforo) e i traversi fra i longheroni (squadrette).</li>
+<li>Controlla la squadratura: le due diagonali del rettangolo in alto devono essere uguali entro 2 mm. Poi monta la croce posteriore e i fianchi: da qui il telaio non si muove più.</li>
+<li>Avvita i binari 40×20 al centro dei longheroni. <b>Questo è il punto che conta di più</b>: l'interasse fra i due binari deve essere <b>1600 ± 1</b> davanti e dietro, e i due binari alla stessa altezza (livella da una parte all'altra; spessorare se serve).</li>
+<li>Avvita le cremagliere (3 viti da legno 3,5 ciascuna) sulla metà interna di ogni binario, da 30 a 630 dal davanti, <b>accostate senza spazio</b>: ogni spezzone è lungo esattamente 42 denti, così il passo continua anche sulla giunta. Le due file, sinistra e destra, devono partire alla stessa distanza dal davanti.</li>
+<li>Avvita le battute sul fianco esterno del binario sinistro, a 22 e a 660 dal davanti.</li>
+<li>Pannello della boccascena, fondale (con due listelli a L come guida, così si sfila) e mensole per ultimi.</li></ol>
+
+<h2 class="pb">3. Stampa (PETG)</h2>
+<table><tr><th>Piatto</th><th>Quante volte</th><th>Impostazioni</th></tr>
+<tr><td>13a testate</td><td>1 per ponte (4 in tutto)</td><td>0,2 mm, 4 pareti, riempimento 40% giroide. <b>Supporti attivi, solo dal piatto</b> (vano ruote e flangia del motore).</td></tr>
+<tr><td>13b argani e supporti</td><td>1 per ponte</td><td>0,2 mm, 4 pareti, 40%. Tamburi e pignoni 100% (sono piccoli). Senza supporti.</td></tr>
+<tr><td>13c cremagliere</td><td>1 sola</td><td>0,2 mm, 3 pareti, 40%. Stampare le cremagliere a velocità ridotta (denti precisi).</td></tr>
+<tr><td><code>stl/supporto_scheda_x1</code></td><td>altre 3 (una per ogni ponte in più)</td><td>come 13c.</td></tr></table>
+<p class="small">Il PETG va asciugato se è stato aperto da molto. Le battute e la culla del piatto 13b avanzano dopo il primo ponte: sono ricambi.</p>
+
+<h2>4. Componenti per un ponte</h2>
+<table><tr><th>Cosa</th><th>Q.tà</th><th>Dove va</th></tr>
+<tr><td>Motore NEMA17 (40–48 mm, albero Ø5 con piatto)</td><td>4</td><td>1 sulla testata sinistra (scorrimento), 3 negli argani</td></tr>
+<tr><td>Driver TMC2209 a modulo (BigTreeTech V1.3)</td><td>4</td><td>sulla scheda del ponte</td></tr>
+<tr><td>Cuscinetti 608</td><td>8</td><td>4 ruote (su vite M8×40 con dado autobloccante), 2 nelle testate, 2 nei supporti del tondino</td></tr>
+<tr><td>Cuscinetti 623ZZ + vite M3×20</td><td>2 (+1 di scorta)</td><td>pulegge di rinvio delle testate</td></tr>
+<tr><td>Giunto 5×8 mm</td><td>1</td><td>motore del ponte – tondino</td></tr>
+<tr><td>Tondino acciaio Ø8</td><td>1 × circa 1665</td><td>da una testata all'altra</td></tr>
+<tr><td>Anello guidafilo in ceramica da canna da pesca, esterno Ø10</td><td>1</td><td>in cima al montante centrale</td></tr>
+<tr><td>Microinterruttori a leva (tipo KW11) NC</td><td>2</td><td>testata sinistra, davanti e dietro, in serie</td></tr>
+<tr><td>Grani M3×4, viti M3×8, viti da legno 3,5×16</td><td>q.b.</td><td>pignoni, tamburi, torrette</td></tr>
+<tr><td>Treccia PE da pesca 0,3 mm nera</td><td>3 × 2 m</td><td>i tre cavi</td></tr>
+<tr><td>Catena portacavi 10×15 + cavo 2×0,75 mm²</td><td>circa 50 cm</td><td>24 V dalla mensola destra al ponte</td></tr></table>
+
+<h2>5. Montaggio del ponte</h2>
+<ol><li><b>Ruote</b>: in ogni testata due 608 su vite M8, nel vano fra parete esterna e interna. Il labbro esterno della testata scorre lungo il fianco del binario con 0,5 mm di gioco: non deve strisciare.</li>
+<li><b>Tondino</b>: infila un 608 nella parete interna di ogni testata, i due supporti intermedi (a circa 1/3 e 2/3 del listello) e i due pignoni. Il pignone ha il grano sul piatto: stringilo solo alla fine.</li>
+<li><b>Listello</b> 40×20 da 1541 negli alloggi delle due testate, 2 viti da legno per parte dall'alto.</li>
+<li><b>Motore del ponte</b> sulla flangia della testata sinistra, col giunto sul tondino.</li>
+<li><b>Messa in fase dei pignoni</b>: appoggia il ponte sui binari, con le ruote sulla metà esterna e i pignoni sopra le cremagliere. Spingi il ponte contro la battuta davanti: deve toccare con tutte e due le testate. Ora stringi i grani dei due pignoni. Se poi il ponte va “di traverso”, allenta un pignone, raddrizza, stringi.</li>
+<li><b>Argani</b>: torrette con il motore ad albero in su, avvitate sul listello: sinistra e destra a circa 15 cm dalle testate, centrale accanto al montante. Tamburo sull'albero (grano M3 sul piatto dell'albero).</li>
+<li><b>Rinvii</b>: puleggia con 623ZZ nella staffa dietro il listello di ogni testata. Montante centrale a cavallo del listello a metà, con l'anello di ceramica incollato in cima.</li>
+<li><b>Cavi</b>: annoda il cavo nel forellino del tamburo, avvolgi 2 giri, passalo sul rinvio (o nell'anello centrale) e giù fino al gancio a chiave del carrello, con il cilindretto terminale della fase 1. I cavi sinistro e destro scendono dietro il listello (piano dei cavi a 30 mm dal listello); il centrale scende 50 mm più indietro.</li>
+<li><b>Scheda</b> sul supporto a cavallo del listello, <b>finecorsa</b> sui due supporti della testata sinistra, cablati in serie fra IO0 e massa (contatti normalmente chiusi).</li>
+<li><b>Culla</b> su un tondino di legno Ø10 avvitato al listello in quinta sinistra (x = 160): è il posto fisso dove si parcheggia il carrello e si fa l'azzeramento.</li></ol>
+
+<h2 class="pb">6. Elettronica e firmware</h2>
+<ul><li>Scheda del ponte come nelle <i>Specifiche PCB</i>: STEP/DIR 18/22, 19/23, 20/14, 21/3, EN su IO2, UART dei driver su IO6/IO7, finecorsa IO0, emergenza IO1. Indirizzi dei TMC2209 con MS1/MS2: 0 = cavo sinistro, 1 = cavo destro, 2 = centrale, 3 = scorrimento.</li>
+<li>Arduino IDE, core esp32 3.x, scheda <i>ESP32C6 Dev Module</i>, <i>USB CDC On Boot: Enabled</i>, librerie <b>FastAccelStepper</b> e <b>TMCStepper</b>. Carica <code>firmware/ponte_corsia</code>; ricarica anche <code>ponte_radio</code> (ha i comandi nuovi per i ponti).</li>
+<li>Console seriale 115200: <code>id 65</code> (ponte 1; 66, 67, 68 gli altri), <code>salva</code>. Con <code>abilita 1</code> e <code>muovi 0 20</code> controlla che il cavo sinistro si <b>allunghi</b> di 20 mm; se si accorcia: <code>verso 0 -1</code>. Uguale per 1 e 2. Per il motore 3, <code>muovi 3 20</code> deve portare il ponte <b>verso il fondo</b>. Poi <code>salva</code>.</li>
+<li>Correnti già impostate (800 mA argani, 700 mA ponte), StealthChop: i motori sono quasi muti. Con <code>stall 0</code> il rilevamento inceppamenti è spento; si regola dopo, con il carrello appeso.</li></ul>
+<div class="warn"><b>Sicurezza:</b> il pulsante di emergenza toglie i 24 V; il ponte se ne accorge, spegne i driver e dimentica l'azzeramento. Dopo un'emergenza si rifanno homing e azzeramento. Il finecorsa toccato fuori dall'homing ferma subito il ponte.</div>
+
+<h2>7. Messa in servizio col Raspberry Pi</h2>
+<ol><li>Collega il ponte radio alla USB del Pi e lancia <code>python3 prova_ponte.py --ponte 1</code> (senza hardware: <code>--simula</code>).</li>
+<li><b>Accendi motori</b>, poi <b>Homing ponte</b>: il ponte va piano verso il pubblico fino al finecorsa, si stacca di 5 mm e si mette a y = 5.</li>
+<li>Appendi il carrello nella <b>culla</b>, aggancia i 3 cavi e recuperali a mano finché quelli laterali sono tesi; il centrale lascialo appena lento. Premi <b>Azzera</b>: da questo momento il ponte sa quanto cavo c'è fuori.</li>
+<li>Muovi i cursori x, z, profondità e y del ponte. In basso il programma mostra le lunghezze dei cavi, le tensioni e il modo:
+<ul><li><b>3 cavi</b> in scena (da x ≈ 250 a 1350): il carrello è tenuto in tutte le direzioni;</li>
+<li><b>2 cavi (quinta)</b> vicino ai lati: il centrale viene allentato di 2 cm e il carrello pende sotto il piano dei cavi. Serve per entrare e uscire di scena.</li></ul></li>
+<li><b>Passeggiata</b>: 16 secondi in cui Pinocchio entra dalla quinta, attraversa il palco camminando (gambe e braccia dalla fase 1) e torna. <b>Torna alla culla</b> lo riporta al parcheggio.</li></ol>
+<p class="small">Più ponti insieme: si fa l'homing in ordine 1, 2, 3, 4. Il ponte 1 si ferma sulla battuta, ogni altro sul ponte che lo precede. In <code>teatro.json</code>, <code>zero_ponti_mm</code> dice dove sta lo zero di ognuno (da misurare col metro dopo il primo homing). La regia non avvicina mai due ponti a meno di 100 mm.</p>
+
+<h2>8. Prova di fine fase</h2>
+<ul><li>Il ponte va dal finecorsa davanti fino a 450 mm e torna senza scatti, senza saltare denti e senza mettersi di traverso.</li>
+<li>Carrello appeso (circa 350 g): x da 250 a 1350 e z da −700 a −300 in 3 cavi, senza che un cavo si allenti.</li>
+<li>Dopo 10 passeggiate il carrello torna nella culla entro 5 mm. Se slitta di più, il cavo scivola sul tamburo: un giro in più prima del rinvio.</li></ul>
+
+<h2>9. Cosa non ho potuto verificare</h2>
+<ul><li>Il firmware <b>non è compilato</b>: dal mio ambiente non si scaricano gli strumenti di Espressif. Ho controllato la sintassi con un compilatore normale e le dimensioni dei pacchetti radio; la prima compilazione nell'Arduino IDE potrebbe segnalare piccoli errori da correggere.</li>
+<li>Il programma di prova è stato provato solo in simulazione, senza finestra grafica (la finestra non era disponibile qui): calcoli, comandi radio e passeggiata girano senza errori.</li>
+<li>Pezzi stampati controllati solo al computer (nessuna interferenza nell'assieme della testata, pignone e cremagliera ingranano). Le quote di NEMA17, 608 e 623 sono quelle standard: misurale prima di stampare tutti e 4 i ponti.</li>
+<li>Braccetti che collegano le catene portacavi ai ponti: si adattano in opera; li disegno nella fase 4 quando montiamo tutti i ponti.</li></ul>
+</body></html>
