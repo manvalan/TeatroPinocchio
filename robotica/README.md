@@ -25,7 +25,7 @@ collegati via **ESP-NOW** e un **Raspberry Pi** fa da regia.
 ## Fase 2 – ponte corsia e telaio (`fase2/`)
 | Cartella | Contenuto |
 |---|---|
-| `3mf/` | 13a testate (con supporti), 13b argani e supporti, 13c cremagliere e supporto scheda |
+| `3mf/` | A2 testate (con supporti), A3 argani e supporti, A4 cremagliere e supporto scheda |
 | `stl/` | pezzi singoli; `_xN` = quantità per un ponte |
 | `sorgenti/` | `ponte.py` parametrico, `assieme_ponte.py`, `export_ponte.py`, `guida/` (disegni del telaio e PDF) |
 | `firmware/ponte_corsia` | ESP32-C6-WROOM-1: 4 TMC2209 (UART), FastAccelStepper, homing, emergenza |

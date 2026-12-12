@@ -36,12 +36,12 @@ def piatto(nome, layout, titolo):
     items = [(tm(O[k].translate((x, y, 0))), (0.95, 0.62, 0.2)) for k, (x, y) in layout] + [(tm(box(0, 256, 0, 256, -1, 0)), (0.85, 0.85, 0.85))]
     R.render(items, az=0, el=89, size=700, fname=f'{OUT}/{nome}.png')
     print(nome, 'ok')
-piatto('13a_ponte_testate_PETG', [('testata_sx_motore', (128, 60)), ('testata_dx', (128, 185))], 'Ponte: testate (con supporti)')
-piatto('13b_ponte_argani_e_supporti_PETG', [
+piatto('A2_ponte_testate_PETG', [('testata_sx_motore', (128, 60)), ('testata_dx', (128, 185))], 'Ponte: testate (con supporti)')
+piatto('A3_ponte_argani_e_supporti_PETG', [
     ('supporto_argano', (42, 30)), ('supporto_argano', (125, 30)), ('supporto_argano', (208, 30)),
     ('tamburo', (22, 75)), ('tamburo', (58, 75)), ('tamburo', (94, 75)),
     ('pignone', (128, 75)), ('pignone', (158, 75)), ('puleggia_rinvio', (186, 75)), ('puleggia_rinvio', (212, 75)), ('puleggia_rinvio', (238, 75)),
     ('supporto_tondino', (30, 118)), ('supporto_tondino', (88, 118)), ('culla', (135, 118)), ('battuta', (165, 118)), ('battuta', (185, 118)),
     ('montante_centrale', (128, 199))],
     'Ponte: argani e supporti')
-piatto('13c_cremagliere_e_scheda_PETG', [('cremagliera_200', (14 + 22 * i, 128)) for i in range(6)] + [('supporto_scheda', (195, 128))], 'Cremagliere (per tutto il teatrino) e supporto scheda')
+piatto('A4_cremagliere_e_scheda_PETG', [('cremagliera_200', (14 + 22 * i, 128)) for i in range(6)] + [('supporto_scheda', (195, 128))], 'Cremagliere (per tutto il teatrino) e supporto scheda')

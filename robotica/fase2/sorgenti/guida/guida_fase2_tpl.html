@@ -17,9 +17,9 @@ ol,ul{margin:1mm 0 2mm 4mm;padding-left:4mm}li{margin-bottom:.8mm}code{backgroun
 
 <h2>1. File</h2>
 <table><tr><th>File</th><th>Contenuto</th></tr>
-<tr><td><code>3mf/13a_ponte_testate_PETG.3mf</code></td><td>Le due testate di un ponte (sinistra col motore, destra). <b>Servono i supporti.</b> Una stampa per ponte.</td></tr>
-<tr><td><code>3mf/13b_ponte_argani_e_supporti_PETG.3mf</code></td><td>3 torrette degli argani, 3 tamburi, 2 pignoni, 3 pulegge di rinvio, 2 supporti del tondino, culla, 2 battute, montante del rinvio centrale. Una stampa per ponte.</td></tr>
-<tr><td><code>3mf/13c_cremagliere_e_scheda_PETG.3mf</code></td><td>Le 6 cremagliere da 200 mm (bastano per tutto il teatrino) e un supporto della scheda.</td></tr>
+<tr><td><code>3mf/A2_ponte_testate_PETG.3mf</code></td><td>Le due testate di un ponte (sinistra col motore, destra). <b>Servono i supporti.</b> Una stampa per ponte.</td></tr>
+<tr><td><code>3mf/A3_ponte_argani_e_supporti_PETG.3mf</code></td><td>3 torrette degli argani, 3 tamburi, 2 pignoni, 3 pulegge di rinvio, 2 supporti del tondino, culla, 2 battute, montante del rinvio centrale. Una stampa per ponte.</td></tr>
+<tr><td><code>3mf/A4_cremagliere_e_scheda_PETG.3mf</code></td><td>Le 6 cremagliere da 200 mm (bastano per tutto il teatrino) e un supporto della scheda.</td></tr>
 <tr><td><code>stl/</code></td><td>Tutti i pezzi uno per uno (il numero dopo <code>_x</code> è la quantità per un ponte).</td></tr>
 <tr><td><code>sorgenti/</code></td><td><code>ponte.py</code> parametrico (quote di motore, cuscinetti, binario e gioco in testa al file), assieme, esportazione, questa guida.</td></tr>
 <tr><td><code>firmware/ponte_corsia</code></td><td>Firmware del ponte (ESP32-C6-WROOM-1). Aggiornati anche <code>ponte_radio</code> e <code>protocollo.h</code> (uguale in tutte le cartelle).</td></tr>
@@ -58,11 +58,11 @@ ol,ul{margin:1mm 0 2mm 4mm;padding-left:4mm}li{margin-bottom:.8mm}code{backgroun
 
 <h2 class="pb">3. Stampa (PETG)</h2>
 <table><tr><th>Piatto</th><th>Quante volte</th><th>Impostazioni</th></tr>
-<tr><td>13a testate</td><td>1 per ponte (4 in tutto)</td><td>0,2 mm, 4 pareti, riempimento 40% giroide. <b>Supporti attivi, solo dal piatto</b> (vano ruote e flangia del motore).</td></tr>
-<tr><td>13b argani e supporti</td><td>1 per ponte</td><td>0,2 mm, 4 pareti, 40%. Tamburi e pignoni 100% (sono piccoli). Senza supporti.</td></tr>
-<tr><td>13c cremagliere</td><td>1 sola</td><td>0,2 mm, 3 pareti, 40%. Stampare le cremagliere a velocità ridotta (denti precisi).</td></tr>
-<tr><td><code>stl/supporto_scheda_x1</code></td><td>altre 3 (una per ogni ponte in più)</td><td>come 13c.</td></tr></table>
-<p class="small">Il PETG va asciugato se è stato aperto da molto. Le battute e la culla del piatto 13b avanzano dopo il primo ponte: sono ricambi.</p>
+<tr><td>A2 testate</td><td>1 per ponte (4 in tutto)</td><td>0,2 mm, 4 pareti, riempimento 40% giroide. <b>Supporti attivi, solo dal piatto</b> (vano ruote e flangia del motore).</td></tr>
+<tr><td>A3 argani e supporti</td><td>1 per ponte</td><td>0,2 mm, 4 pareti, 40%. Tamburi e pignoni 100% (sono piccoli). Senza supporti.</td></tr>
+<tr><td>A4 cremagliere</td><td>1 sola</td><td>0,2 mm, 3 pareti, 40%. Stampare le cremagliere a velocità ridotta (denti precisi).</td></tr>
+<tr><td><code>stl/supporto_scheda_x1</code></td><td>altre 3 (una per ogni ponte in più)</td><td>come A4.</td></tr></table>
+<p class="small">Il PETG va asciugato se è stato aperto da molto. Le battute e la culla del piatto A3 avanzano dopo il primo ponte: sono ricambi.</p>
 
 <h2>4. Componenti per un ponte</h2>
 <table><tr><th>Cosa</th><th>Q.tà</th><th>Dove va</th></tr>

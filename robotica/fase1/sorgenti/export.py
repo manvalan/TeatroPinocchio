@@ -27,7 +27,7 @@ objs = []
 for i, (k, pos) in enumerate(layout):
     V, F = VF(orient[k]); objs.append(dict(name=f'{k}_{i}', pos=pos, parts=[(k, 1, V, F)]))
 os.makedirs(OUT + '/3mf', exist_ok=True)
-bambu3mf.write(OUT + '/3mf/12_carrello_pinocchio_PETG.3mf', objs, [('PETG', '#F29E33')], plate_name='Carrello Pinocchio')
+bambu3mf.write(OUT + '/3mf/A1_carrello_pinocchio_PETG.3mf', objs, [('PETG', '#F29E33')], plate_name='Carrello Pinocchio')
 # controllo ingombri sul piatto
 bbs = []
 for k, (x, y) in layout:
